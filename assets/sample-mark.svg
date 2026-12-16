@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Northwind Coffee mark">
+  <rect width="240" height="240" fill="#1B4332"/>
+  <path d="M52 146c13-30 32-46 58-46s45 16 58 46" fill="none" stroke="#95D5B2" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 146c10-21 24-32 40-32s30 11 40 32" fill="none" stroke="#F8F4E3" stroke-width="4" stroke-linecap="round"/>
+  <text x="120" y="186" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="3" fill="#F8F4E3">NW</text>
+</svg>

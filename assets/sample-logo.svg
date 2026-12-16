@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120" role="img" aria-label="Northwind Coffee">
+  <rect width="360" height="120" fill="#F8F4E3"/>
+  <path d="M26 78c14-26 32-40 54-40s40 14 54 40" fill="none" stroke="#1B4332" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 78c11-18 24-27 40-27s29 9 40 27" fill="none" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
+  <text x="150" y="66" font-family="Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="1.5" fill="#12211B">NORTHWIND</text>
+  <text x="151" y="86" font-family="Helvetica, Arial, sans-serif" font-size="9.5" letter-spacing="4" fill="#2D6A4F">COFFEE ROASTERY</text>
+</svg>

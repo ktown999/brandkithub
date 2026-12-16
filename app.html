@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrandKit Hub — workbench</title>
+<meta name="description" content="The BrandKit Hub workbench: one card per client, quick copy, client guide links, print and backup. Everything is stored in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141118">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141118'/%3E%3Crect x='7' y='8' width='7' height='16' rx='2' fill='%23C6A8FF'/%3E%3Crect x='17' y='8' width='7' height='7' rx='2' fill='%23FFD166'/%3E%3Crect x='17' y='17' width='7' height='7' rx='2' fill='%236FD3B5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#141118;--ink-2:#2A2631;--muted:#615B6B;--muted-2:#8B8497;
+  --bg:#F6F3EE;--card:#fff;--line:#E4DFD6;--line-2:#EFEAE3;
+  --accent:#5A31F4;--accent-2:#4A25E0;--accent-soft:#EDE8FF;
+  --ok:#17624F;--ok-soft:#E7F1EC;--warn:#87580F;--warn-soft:#FBF1DF;--red:#A32217;--red-soft:#FBEBE8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(20,17,24,.04),0 8px 24px rgba(20,17,24,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;line-height:1.15}
+p{margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+.small{font-size:12.5px}
+.tiny{font-size:11px}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:650;cursor:pointer;transition:.12s;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#CFC8BC;background:#FDFCFA}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#26222D}
+.btn.violet{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.violet:hover{background:var(--accent-2)}
+.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{color:var(--red);border-color:#EED6D1}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:650;cursor:pointer;font-size:inherit}
+
+/* header */
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header.top .bar{display:flex;align-items:center;gap:16px;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.brand img{width:24px;height:auto;display:block;border-radius:4px}
+.brand .cb{font-size:10px;letter-spacing:.15em;color:var(--muted-2);font-weight:600}
+.brand .pn{font-size:15px;letter-spacing:-.02em}
+.topright{display:flex;align-items:center;gap:8px;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.chip.plan{background:var(--accent-soft);border-color:#DCD2FF;color:#3A1FB0}
+.chip.plan.free{background:#F1EEE8;border-color:var(--line);color:var(--muted)}
+.chip.count{font-weight:600;color:var(--muted)}
+.kbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:650;cursor:pointer}
+.kbtn kbd{font-family:var(--mono);font-size:10.5px;background:#F1EEE8;border-radius:4px;padding:1px 5px;border:1px solid var(--line)}
+nav.tabs{display:flex;gap:2px;border-top:1px solid var(--line-2);overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .n{display:inline-block;margin-left:5px;font-size:10px;background:#F1EEE8;border-radius:999px;padding:1px 6px;color:var(--muted-2);font-weight:700}
+
+main{padding:24px 0 60px;min-height:60vh}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:26px}
+.ph .sub{font-size:13px;color:var(--muted);margin-top:5px}
+.phr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* clients */
+.searchbar{display:flex;gap:10px;margin-bottom:16px}
+.searchbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;background:#fff;outline:none}
+.searchbar input:focus{border-color:#C6B9FF;box-shadow:0 0 0 3px rgba(90,49,244,.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;transition:.13s}
+.ccard:hover{border-color:#CFC8BC;transform:translateY(-1px)}
+.cbar{display:flex;height:42px}
+.cbar i{flex:1;display:block}
+.cbody{padding:13px 14px 10px;flex:1}
+.cname{font-size:15.5px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:7px}
+.cind{font-size:11.5px;color:var(--muted);margin-top:3px;min-height:16px}
+.cmeta{font-size:11px;color:var(--muted-2);margin-top:7px}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid var(--line-2);background:#FCFBF8}
+.cfoot .dt{font-size:10.5px;color:var(--muted-2)}
+.ccard .acts{display:flex;gap:2px}
+.iconbtn{border:0;background:none;padding:4px 6px;border-radius:6px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600}
+.iconbtn:hover{background:#F1EEE8;color:var(--ink)}
+.iconbtn.del:hover{background:var(--red-soft);color:var(--red)}
+
+.addcard{border:1px dashed #D6CFC3;border-radius:13px;min-height:172px;display:flex;flex-direction:column;gap:4px;
+  align-items:center;justify-content:center;background:transparent;color:var(--muted);font:inherit;font-size:13px;
+  font-weight:650;cursor:pointer;transition:.12s}
+.addcard:hover{border-color:var(--accent);color:var(--accent);background:#fff}
+.addcard span{font-size:22px;line-height:1;color:var(--muted-2)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:13px;padding:34px 24px;text-align:center}
+.empty h3{font-size:16px;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--muted);max-width:460px;margin:0 auto 14px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* kit */
+.kithead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer;padding:0}
+.back:hover{color:var(--ink)}
+.kithead h1{font-size:25px;margin-right:auto}
+select.sel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;max-width:220px}
+
+.ksec{background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:14px;box-shadow:var(--sh);overflow:hidden}
+.ksec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.ksec-h h2{font-size:14px;letter-spacing:-.01em}
+.ksec-h .hint{font-size:11px;color:var(--muted-2);font-weight:400;margin-right:auto}
+.ksec-h .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ksec-b{padding:14px 16px}
+.ksec-b.flush{padding:0}
+
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field input,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;outline:none;width:100%}
+.field input:focus,.field textarea:focus{border-color:#C6B9FF;box-shadow:0 0 0 3px rgba(90,49,244,.1)}
+.field textarea{resize:vertical;line-height:1.5}
+.field.wide{grid-column:1/-1}
+
+.ktable{width:100%;border-collapse:collapse}
+.ktable th{text-align:left;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);padding:8px 8px;border-bottom:1px solid var(--line);font-weight:800;background:#FCFBF8}
+.ktable td{padding:7px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.ktable tr:last-child td{border-bottom:0}
+.ktable input[type=text],.ktable input[type=url]{border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 7px;font-size:12.5px;width:100%;outline:none}
+.ktable input[type=text]:hover,.ktable input[type=url]:hover{border-color:var(--line)}
+.ktable input[type=text]:focus,.ktable input[type=url]:focus{border-color:#C6B9FF;background:#fff}
+.ktable input[type=color]{width:42px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.ktable .hex{font-family:var(--mono);font-size:11.5px;text-transform:uppercase}
+.ktable .r{text-align:right;white-space:nowrap}
+.ktable .ratios{font-size:10px;color:var(--muted-2);font-family:var(--mono);white-space:nowrap}
+.pill-ok{background:var(--ok-soft);color:var(--ok);border-radius:4px;padding:1px 5px;font-size:9.5px;font-weight:700}
+.pill-bad{background:var(--red-soft);color:var(--red);border-radius:4px;padding:1px 5px;font-size:9.5px;font-weight:700}
+.pill-warn{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:1px 5px;font-size:9.5px;font-weight:700}
+
+.swatchprev{width:30px;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.08);display:block}
+.logothumb{width:52px;height:34px;object-fit:contain;background:#FBF9F5;border:1px solid var(--line);border-radius:5px;display:block}
+.logothumb.broken{opacity:.35}
+
+.specimen{border:1px solid var(--line-2);border-radius:9px;padding:14px;background:#FCFBF8;margin-top:10px}
+.specimen .big{font-size:30px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.specimen .bodyspec{font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.5}
+.specimen .lbl{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-bottom:5px}
+.copyrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.copyrow code{font-family:var(--mono);font-size:11px;background:#F1EEE8;border-radius:4px;padding:2px 6px;overflow-wrap:anywhere}
+
+.voicegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tagcount{font-size:10.5px;color:var(--muted-2)}
+
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:10px;padding:10px 13px;font-size:12.5px;margin-bottom:14px}
+.banner.free{background:var(--accent-soft);border:1px solid #DCD2FF;color:#3A1FB0}
+.banner.warn{background:var(--warn-soft);border:1px solid #EADBBB;color:#6F4708}
+
+/* share */
+.sharegrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+.panel-h{padding:11px 14px;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px;background:#FCFBF8}
+.panel-h .hint{font-weight:400;color:var(--muted-2)}
+.panel-b{padding:14px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px}
+.opt input{margin:3px 0 0}
+.opt .t{font-weight:600;display:block}
+.opt .d{font-size:11px;color:var(--muted-2);display:block;line-height:1.4}
+.linkbox{display:flex;gap:6px;margin-top:6px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;background:#FCFBF8;outline:none}
+.linkmeta{font-size:10.5px;color:var(--muted-2);margin-top:6px}
+.prevwrap{background:#EFEBE4;border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--sh)}
+.prevhd{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted);padding:0 2px 8px}
+.prevhd span{font-weight:400;color:var(--muted-2)}
+iframe{width:100%;height:760px;border:0;background:#fff;border-radius:9px;display:block}
+.prevnote{font-size:10.5px;color:var(--muted-2);padding:7px 2px 0}
+
+/* copy */
+.copygroup{margin-bottom:16px}
+.copygroup h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.copyitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;transition:.1s}
+.copyitem:hover{border-color:#CFC8BE}
+.copyitem .dot{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.1);flex:0 0 20px}
+.copyitem .lb{font-size:12px;font-weight:650;min-width:120px}
+.copyitem .vl{font-family:var(--mono);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.copyitem .btn{margin-left:auto}
+.copyitem.flash{border-color:var(--accent);background:var(--accent-soft)}
+
+/* data */
+.datagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--sh)}
+.dcard h3{font-size:13.5px;margin-bottom:5px}
+.dcard p{font-size:12px;color:var(--muted);margin-bottom:11px}
+.dcard .row{display:flex;gap:7px;flex-wrap:wrap}
+.archlist .it{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}
+.archlist .it:last-child{border-bottom:0}
+.archlist .nm{font-weight:650;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archlist .dt{font-size:10.5px;color:var(--muted-2)}
+
+/* plan */
+.planbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.pcard.now{border-color:#C9BAFF;box-shadow:0 10px 30px rgba(90,49,244,.12)}
+.pcard .nm{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pcard .amt{font-size:27px;font-weight:700;letter-spacing:-.03em;margin:5px 0 1px}
+.pcard .amt span{font-size:12px;font-weight:600;color:var(--muted)}
+.pcard .per{font-size:11px;color:var(--muted-2);min-height:16px}
+.pcard ul{list-style:none;margin:11px 0 14px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.pcard li{display:flex;gap:6px}
+.pcard li:before{content:"✓";color:var(--accent);font-weight:800}
+.pcard li.off{color:var(--muted-2)}
+.pcard li.off:before{content:"–";color:var(--muted-2)}
+.pcard .btn{margin-top:auto;width:100%}
+.limtable{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.limtable th,.limtable td{padding:8px 11px;border-bottom:1px solid var(--line-2);text-align:left}
+.limtable th{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);background:#FCFBF8}
+.limtable td:first-child{font-weight:600}
+
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 28px);box-shadow:0 28px 70px rgba(20,17,24,.3)}
+dialog::backdrop{background:rgba(20,17,24,.42)}
+.dlg-h{padding:18px 20px 0}
+.dlg-h h3{font-size:17px}
+.dlg-b{padding:12px 20px 6px;font-size:13px;color:var(--ink-2);max-height:62vh;overflow:auto}
+.dlg-b ul{padding-left:17px;margin:8px 0}
+.dlg-b li{margin-bottom:5px}
+.dlg-b textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:var(--mono);font-size:11.5px;line-height:1.55;resize:vertical;outline:none}
+.dlg-b input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;outline:none;font-family:var(--mono)}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:8px 20px 18px;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--muted-2)}
+
+/* palette */
+.pal{position:fixed;inset:0;z-index:60;background:rgba(20,17,24,.4);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.palbox{width:100%;max-width:600px;background:#fff;border-radius:14px;box-shadow:0 30px 70px rgba(20,17,24,.34);overflow:hidden}
+.palhd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.palhd input{flex:1;border:0;outline:none;font-size:15px}
+.palhd .esc{font-family:var(--mono);font-size:10px;color:var(--muted-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.pallist{max-height:52vh;overflow:auto;padding:6px}
+.palit{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.palit.on{background:var(--accent-soft)}
+.palit .dot{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.1);flex:0 0 18px}
+.palit .cl{font-size:10px;color:var(--muted-2);min-width:88px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pal.single .palit .cl{display:none}
+.palit .lb{font-weight:650;min-width:110px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palit .vl{font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palfoot{padding:8px 13px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted-2)}
+.palempty{padding:18px;text-align:center;font-size:12.5px;color:var(--muted-2)}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:80;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer.f{border-top:1px solid var(--line);padding:20px 0 30px;font-size:11px;color:var(--muted-2)}
+footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+@media (max-width:1000px){
+  .sharegrid,.datagrid{grid-template-columns:1fr}
+  .planbox{grid-template-columns:1fr}
+  .fields,.voicegrid{grid-template-columns:1fr}
+  iframe{height:600px}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .topright .chip.count{display:none}
+  .brand .cb{display:none}
+  .brand .pn{white-space:nowrap;font-size:14px}
+  .brand img{width:20px}
+  .kbtn span{display:none}
+  .kbtn kbd{font-size:10px}
+  .ktable thead{display:none}
+  .ktable tr{display:block;border-bottom:1px solid var(--line-2);padding:8px 0}
+  .ktable td{display:flex;gap:8px;align-items:center;border:0;padding:3px 10px}
+  .ktable td:before{content:attr(data-l);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);width:64px;flex:0 0 64px;font-weight:800}
+  .ktable td.r{text-align:left}
+  .copyitem .lb{min-width:80px}
+  .copyitem .vl{display:none}
+  .specimen .big{font-size:24px}
+  iframe{height:520px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img src="assets/corebridge_logo.png" alt="COREBRIDGE" onerror="this.style.display='none'">
+      <span class="cb">COREBRIDGE /</span><span class="pn">BrandKit Hub</span>
+    </a>
+    <div class="topright">
+      <span class="chip count" id="countChip">0 clients</span>
+      <span class="chip plan free" id="planChip">Free</span>
+      <button class="kbtn" id="btnPalette" title="Copy anything"><kbd>⌘K</kbd><span>Copy</span></button>
+    </div>
+  </div>
+  <nav class="tabs wrap">
+    <button data-view="clients">Clients <span class="n" id="nClients">0</span></button>
+    <button data-view="kit">Kit</button>
+    <button data-view="share">Share</button>
+    <button data-view="copy">Copy</button>
+    <button data-view="data">Data</button>
+    <button data-view="plan">Plan</button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- CLIENTS -->
+    <section id="view-clients">
+      <div class="ph">
+        <div>
+          <h1>Clients</h1>
+          <div class="sub" id="clientsSub">One card per client. Open a card to edit its kit.</div>
+        </div>
+        <div class="phr">
+          <button class="btn" id="btnSample">Add a sample client</button>
+          <button class="btn primary" id="btnNewClient">New client</button>
+        </div>
+      </div>
+      <div class="searchbar">
+        <input id="cSearch" type="search" placeholder="Search a client, a colour, a HEX code or a hashtag" autocomplete="off">
+      </div>
+      <div class="grid" id="clientGrid"></div>
+    </section>
+
+    <!-- KIT -->
+    <section id="view-kit" class="hide">
+      <div id="kitEmpty"></div>
+      <div id="kitBody" class="hide">
+        <div class="kithead">
+          <button class="back" data-view="clients">← All clients</button>
+          <h1 id="kitName">Client</h1>
+          <select class="sel" id="clientSwitch" aria-label="Switch client"></select>
+          <button class="btn" data-view="share">Client guide →</button>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Details</h2><span class="hint">Shown at the top of the client guide</span>
+            <div class="acts"><button class="btn sm" id="btnPasteSheet">Paste a brand sheet</button></div>
+          </div>
+          <div class="ksec-b">
+            <div class="fields">
+              <div class="field"><label for="fName">Client name</label><input id="fName" data-k="name" type="text" placeholder="Northwind Coffee"></div>
+              <div class="field"><label for="fIndustry">What they do</label><input id="fIndustry" data-k="industry" type="text" placeholder="Specialty coffee roastery"></div>
+              <div class="field"><label for="fSite">Website</label><input id="fSite" data-k="site" type="text" placeholder="northwindcoffee.com"></div>
+              <div class="field"><label for="fContact">Contact on the guide</label><input id="fContact" data-k="contact" type="text" placeholder="hello@northwindcoffee.com"></div>
+              <div class="field wide"><label for="fNotes">Notes only you see</label><textarea id="fNotes" data-k="notes" rows="2" placeholder="Who uses this kit, what changed last, anything the client should not read."></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Colours</h2><span class="hint">Click a swatch to copy it. Ratio is against white and black.</span>
+            <div class="acts"><button class="btn sm" id="btnPasteHex">Paste HEX codes</button><button class="btn sm primary" id="btnAddColor">Add colour</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="colorTable"></table></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Typography</h2><span class="hint">Names and stacks, not font files</span></div>
+          <div class="ksec-b">
+            <div class="fields">
+              <div class="field"><label for="fFontH">Headings</label><input id="fFontH" data-f="h" type="text" placeholder="Canela"></div>
+              <div class="field"><label for="fFontB">Body</label><input id="fFontB" data-f="b" type="text" placeholder="Inter"></div>
+              <div class="field"><label for="fStackH">Heading stack (what gets pasted)</label><input id="fStackH" data-f="hs" type="text" placeholder="&quot;Canela&quot;, Georgia, serif"></div>
+              <div class="field"><label for="fStackB">Body stack</label><input id="fStackB" data-f="bs" type="text" placeholder="&quot;Inter&quot;, -apple-system, sans-serif"></div>
+            </div>
+            <div class="specimen">
+              <div class="lbl">Headings</div>
+              <div class="big" id="specH">Aa Northwind mornings</div>
+              <div class="lbl" style="margin-top:12px">Body</div>
+              <div class="bodyspec" id="specB">Send a message that sounds like a person, not a press release.</div>
+              <div class="copyrow"><code id="stackHOut">—</code><button class="btn sm" id="btnCopyStackH">Copy stack</button><code id="stackBOut">—</code><button class="btn sm" id="btnCopyStackB">Copy stack</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Logos</h2><span class="hint">A public URL shows on client links. Uploads stay in this browser and in the PDF.</span>
+            <div class="acts"><button class="btn sm" id="btnAddLogo">Add logo URL</button><button class="btn sm primary" id="btnUploadLogo">Upload image</button><input id="logoFile" type="file" accept="image/*" class="hide"></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="logoTable"></table></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Voice and rules</h2><span class="hint">The part a colour palette cannot hold</span></div>
+          <div class="ksec-b">
+            <div class="fields">
+              <div class="field"><label for="fTone">Tone words (comma separated)</label><input id="fTone" data-voice="tags" type="text" placeholder="warm, dry, specific"></div>
+              <div class="field"><label for="fBanned">Never use (comma separated)</label><input id="fBanned" data-voice="banned" type="text" placeholder="cheap, guys"></div>
+              <div class="field"><label for="fDos">Do (one per line)</label><textarea id="fDos" data-voice="dos" rows="4" placeholder="Name the origin and the roast date"></textarea></div>
+              <div class="field"><label for="fDonts">Don't (one per line)</label><textarea id="fDonts" data-voice="donts" rows="4" placeholder="Do not use exclamation marks in headlines"></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Hashtag sets</h2><span class="hint">One set per platform. Copy takes the whole set.</span>
+            <div class="acts"><button class="btn sm primary" id="btnAddTag">Add set</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="tagTable"></table></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Content pillars</h2><span class="hint">What the account posts about, and how often</span>
+            <div class="acts"><button class="btn sm primary" id="btnAddPillar">Add pillar</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="pillarTable"></table></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARE -->
+    <section id="view-share" class="hide">
+      <div class="ph">
+        <div><h1>Client guide</h1><div class="sub">A link for the client. No account, no download, opens on a phone.</div></div>
+        <div class="phr"><a class="btn" href="index.html">Back to site</a></div>
+      </div>
+      <div id="shareEmpty"></div>
+      <div id="shareBody" class="hide">
+        <div id="shareBanner"></div>
+        <div class="sharegrid">
+          <div>
+            <div class="panel">
+              <div class="panel-h"><span>What the client sees</span><span class="hint">colours and type are always included</span></div>
+              <div class="panel-b">
+                <label class="opt"><input type="checkbox" data-sec="l"><span><span class="t">Logos</span><span class="d">Links to the files you host</span></span></label>
+                <label class="opt"><input type="checkbox" data-sec="v"><span><span class="t">Voice and rules</span><span class="d">Tone words, do and don't, banned words</span></span></label>
+                <label class="opt"><input type="checkbox" data-sec="g"><span><span class="t">Hashtag sets</span><span class="d">Per platform, copyable</span></span></label>
+                <label class="opt"><input type="checkbox" data-sec="p"><span><span class="t">Content pillars</span><span class="d">Names, share of posts, notes</span></span></label>
+                <label class="opt" id="embedRow"><input type="checkbox" id="embedLogo"><span><span class="t">Embed uploaded logos in the link</span><span class="d" id="embedNote">Off: an uploaded image stays in the PDF only.</span></span></label>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:14px">
+              <div class="panel-h"><span>The link</span><span class="hint">a snapshot, not a live page</span></div>
+              <div class="panel-b">
+                <div class="linkbox"><input id="shareLink" type="text" readonly value=""><button class="btn primary" id="btnCopyLink">Copy</button></div>
+                <div class="linkmeta" id="linkMeta">Building the link…</div>
+                <div class="row" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
+                  <button class="btn" id="btnOpenGuide">Open the guide</button>
+                  <button class="btn" id="btnPrintGuide">Print or save as PDF</button>
+                </div>
+                <p class="hint" style="margin-top:12px">The kit travels inside the link, so it opens without a server or a login. If you change the kit later, that link still shows the version you sent — copy a new one when you want the client to see the update.</p>
+              </div>
+            </div>
+          </div>
+          <div class="prevwrap">
+            <div class="prevhd"><span>Preview</span><span>exactly what the client opens</span></div>
+            <iframe id="shareFrame" title="Client guide preview" src="about:blank"></iframe>
+            <div class="prevnote">The preview is the real guide page. Printing from it gives the same A4 sheet the client can save.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COPY -->
+    <section id="view-copy" class="hide">
+      <div class="ph">
+        <div><h1>Copy</h1><div class="sub">Every swatch, stack, hashtag set and tone line, in one list.</div></div>
+        <div class="phr"><button class="btn" id="btnFullBlock">Copy a client's full kit as text</button></div>
+      </div>
+      <div class="searchbar"><input id="copySearch" type="search" placeholder="Filter what you need — a client, a colour, a platform" autocomplete="off"></div>
+      <div id="copyList"></div>
+      <p class="hint" style="margin-top:14px">Press <b>⌘K</b> (Ctrl K on Windows) anywhere in the hub to copy without leaving the screen you are on.</p>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="hide">
+      <div class="ph">
+        <div><h1>Data</h1><div class="sub">Your kits live in this browser. These buttons move them in and out.</div></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Guide header</h2><span class="hint">the line at the foot of every client guide</span></div>
+        <div class="ksec-b"><div class="fields"><div class="field wide"><label for="fStudio">Your name or studio</label><input id="fStudio" type="text" placeholder="Rosa Lindqvist — social media, Malmö"></div></div></div>
+      </div>
+      <div class="datagrid">
+        <div class="dcard">
+          <h3>Backup</h3>
+          <p>A JSON file with every client, colour, rule and hashtag set. Keep it somewhere you trust; it opens again in any browser you load the hub in.</p>
+          <div class="row"><button class="btn primary" id="btnExportJson">Download JSON</button><button class="btn" id="btnImportJson">Import JSON</button><input id="jsonFile" type="file" accept=".json,application/json" class="hide"></div>
+        </div>
+        <div class="dcard">
+          <h3>Spreadsheet</h3>
+          <p>One row per client. Useful when you already keep a sheet, or when you want to hand a copy to someone who does not use this tool.</p>
+          <div class="row"><button class="btn" id="btnExportCsv">Download CSV</button><button class="btn" id="btnImportCsv">Import CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" class="hide"></div>
+        </div>
+        <div class="dcard">
+          <h3>Paste a brand sheet</h3>
+          <p>Paste text from Notion, a client brief or an old guideline. The parser picks up HEX codes, fonts, tone words, banned words and hashtags, and adds them to a client as a new card.</p>
+          <div class="row"><button class="btn" id="btnPasteNew">Paste a sheet</button></div>
+        </div>
+        <div class="dcard">
+          <h3>Versions</h3>
+          <p>Save a copy of a client's kit before a big change. Free keeps none; Solo keeps 20 versions per client and lets you put one back.</p>
+          <div class="row"><button class="btn" id="btnSaveVersion">Save a version</button><span class="hint" id="verCount"></span></div>
+        </div>
+      </div>
+      <div class="ksec" style="margin-top:14px">
+        <div class="ksec-h"><h2>Versions saved</h2><span class="hint" id="archHint"></span></div>
+        <div class="ksec-b archlist" id="archList"></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>This browser</h2><span class="hint" id="storeSize">—</span></div>
+        <div class="ksec-b">
+          <p class="small muted" style="margin-bottom:10px">Clearing site data, or using a private window, removes the kits. Export the JSON first if you are moving machines.</p>
+          <button class="btn danger" id="btnReset">Delete everything in this browser</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="view-plan" class="hide">
+      <div class="ph">
+        <div><h1>Plan</h1><div class="sub" id="planSub">Free plan: one client.</div></div>
+        <div class="phr"><span class="chip plan free" id="planChip2">Free</span></div>
+      </div>
+      <div class="planbox">
+        <div class="pcard" id="pFree"><div class="nm">Free</div><div class="amt">$0</div><div class="per">no card, no expiry</div>
+          <ul><li>One client kit</li><li>Every field, colours to pillars</li><li>Quick copy palette</li><li>Client guide link with a small footer</li><li>Watermarked PDF</li><li>JSON and CSV export</li></ul></div>
+        <div class="pcard now" id="pSolo"><div class="nm">Solo</div><div class="amt">$9 <span>/ month</span></div><div class="per">15 clients · cancel any time</div>
+          <ul><li>Everything in Free, for 15 clients</li><li>No footer and no watermark</li><li>Uploaded logos travel in the link</li><li>20 saved versions per client</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn violet" data-buy="solo">Get Solo — $9/month</button></div>
+        <div class="pcard" id="pLife"><div class="nm">Lifetime</div><div class="amt">$19 <span>once</span></div><div class="per">same as Solo, paid once</div>
+          <ul><li>15 clients, no renewal</li><li>No footer and no watermark</li><li>Saved versions</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn primary" data-buy="life">Get Lifetime — $19</button></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>What the plans actually change</h2><span class="hint">no usage metering, no per-seat maths</span></div>
+        <div class="ksec-b flush"><table class="limtable" id="limTable"></table></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Licence</h2><span class="hint">a key from your receipt turns Solo on in this browser</span></div>
+        <div class="ksec-b">
+          <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn primary" id="btnLicense">Enter a licence key</button>
+            <button class="btn" id="btnCheckout">Where to buy</button>
+          </div>
+          <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
+          <p class="hint">Polar, Gumroad and Payhip all issue a key with the receipt. This static build checks the key's shape; a provider-side check is the real record of a purchase. If a key ever stops working, write to the address at the bottom and you will get an answer.</p>
+        </div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Prices, plainly</h2></div>
+        <div class="ksec-b">
+          <p class="small">Solo is $9 a month, or $6 a month with the launch code <b class="mono">EARLYBIRD</b> while that coupon is running. The standard price is shown above on purpose; the code is a discount, not a countdown. Lifetime is $19 once, which is lower than a year of Solo because this build costs us nothing to run and we would rather have people using it than a subscription they forget to cancel.</p>
+          <p class="small muted" style="margin:0">Prices are in US dollars. Tax is added at checkout by the provider, which is the merchant of record. If a price changes later, anyone already paying keeps the price they signed up at.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="f">
+  <div class="wrap in">
+    <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a> · email only, no phone support</span>
+    <span>Your kits stay in this browser unless you export or send a guide link.</span>
+  </div>
+</footer>
+
+<div class="pal hide" id="pal">
+  <div class="palbox" role="dialog" aria-label="Copy anything">
+    <div class="palhd"><input id="palQ" type="text" placeholder="A client, a colour, a font, a hashtag…" autocomplete="off" spellcheck="false"><span class="esc">esc</span></div>
+    <div class="pallist" id="palList"></div>
+    <div class="palfoot">Click or press ↵ to copy. It stays open, so you can copy a colour, a font and the hashtags in a row.</div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-h"><h3 id="dlgTitle"></h3></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="guide.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var STORE='bk_state_v1';
+var PLANS={free:{clients:1,archive:0,embed:false,branding:true,label:'Free'},
+           solo:{clients:15,archive:20,embed:true,branding:false,label:'Solo'},
+           life:{clients:15,archive:20,embed:true,branding:false,label:'Lifetime'}};
+var PLATFORMS=['Instagram','TikTok','LinkedIn','Facebook','X','YouTube','Pinterest','Threads','Newsletter'];
+var ROLES=['Primary','Secondary','Accent','Background','Text','Neutral'];
+
+/* ---------------- state ---------------- */
+function blankState(){
+  return {v:1,license:null,settings:{studio:''},clients:[],sel:'',archive:[],
+    ui:{view:'clients',q:'',copyQ:'',sec:{v:1,g:1,p:1,l:1},embed:false}};
+}
+var state=blankState();
+
+function normKit(k){
+  k=k||{};
+  return {id:k.id||('c'+BK.uid()),name:k.name||'',slug:k.slug||'',industry:k.industry||'',site:k.site||'',
+    contact:k.contact||'',notes:k.notes||'',
+    colors:(k.colors||[]).map(function(c){return {name:c.name||'',hex:BK.normHex(c.hex)||'#000000',role:c.role||''};}),
+    fonts:Object.assign({h:'',b:'',hs:'',bs:''},k.fonts||{}),
+    logos:(k.logos||[]).map(function(l){return {label:l.label||'',url:l.url||''};}),
+    tone:{tags:(k.tone&&k.tone.tags)||[],banned:(k.tone&&k.tone.banned)||[],dos:(k.tone&&k.tone.dos)||[],donts:(k.tone&&k.tone.donts)||[]},
+    tags:(k.tags||[]).map(function(t){return {platform:t.platform||'',set:t.set||''};}),
+    pillars:(k.pillars||[]).map(function(p){return {name:p.name||'',share:String(p.share||''),note:p.note||''};}),
+    updated:k.updated||new Date().toISOString()};
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE); if(!raw) return false;
+    var o=JSON.parse(raw); if(!o||!Array.isArray(o.clients)) return false;
+    var base=blankState();
+    state=Object.assign(base,o);
+    state.settings=Object.assign({studio:''},o.settings||{});
+    state.ui=Object.assign(base.ui,o.ui||{});
+    state.ui.sec=Object.assign({v:1,g:1,p:1,l:1},(o.ui&&o.ui.sec)||{});
+    state.clients=state.clients.map(normKit);
+    state.archive=Array.isArray(o.archive)?o.archive:[];
+    if(!state.sel||!state.clients.some(function(c){return c.id===state.sel;})) state.sel=state.clients[0]?state.clients[0].id:'';
+    return true;
+  }catch(e){return false;}
+}
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(STORE,JSON.stringify(state));}
+    catch(e){toast('Could not save: browser storage is full or blocked.');}
+  },100);
+}
+function sel(){return state.clients.filter(function(c){return c.id===state.sel;})[0]||null;}
+function touch(){var k=sel(); if(k) k.updated=new Date().toISOString();}
+
+/* ---------------- entitlement ---------------- */
+function ent(){
+  var l=state.license;
+  if(!l) return {plan:'free'};
+  if(l.kind==='life') return {plan:'life'};
+  if(l.kind==='solo'){
+    if(l.expiresAt&&new Date(l.expiresAt)>new Date()) return {plan:'solo'};
+    return {plan:'free',expired:true};
+  }
+  return {plan:'free'};
+}
+function lim(){return PLANS[ent().plan]||PLANS.free;}
+
+/* ---------------- view ---------------- */
+function setView(v){state.ui.view=v;render();window.scrollTo(0,0);}
+function render(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planChip').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#planChip2').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip2').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#countChip').textContent=state.clients.length+' of '+L.clients+(L.clients===1?' client':' clients');
+  $('#nClients').textContent=state.clients.length;
+  $('#clientsSub').textContent=L.clients===1?'One card per client. The free plan holds one.':'One card per client. '+L.clients+' on '+L.label+'.';
+  $$('nav.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.view===state.ui.view);});
+  ['clients','kit','share','copy','data','plan'].forEach(function(v){$('#view-'+v).classList.toggle('hide',state.ui.view!==v);});
+  renderClients();
+  renderKit();
+  if(state.ui.view==='share'){renderShareShell();refreshShare();}
+  else {renderShareShell();}
+  renderCopy();
+  renderData();
+  renderPlan();
+  save();
+}
+
+/* ---------------- clients ---------------- */
+function kitSummary(k){
+  var n=k.colors.length,c=(k.fonts.h?1:0)+(k.fonts.b?1:0),t=k.tags.length,p=k.pillars.length;
+  var bits=[];
+  bits.push(n+(n===1?' colour':' colours'));
+  if(c) bits.push(k.fonts.h&&k.fonts.b?k.fonts.h+' · '+k.fonts.b:k.fonts.h||k.fonts.b);
+  if(t) bits.push(t+(t===1?' hashtag set':' hashtag sets'));
+  if(p) bits.push(p+(p===1?' pillar':' pillars'));
+  return bits.join(' · ');
+}
+function clientMatches(k,q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  var hay=[k.name,k.industry,k.site,k.contact,k.notes,k.fonts.h,k.fonts.b].join(' ').toLowerCase();
+  if(hay.indexOf(q)>-1) return true;
+  if(k.colors.some(function(c){return (c.name+' '+c.hex+' '+c.role).toLowerCase().indexOf(q)>-1;})) return true;
+  if(k.tags.some(function(t){return (t.platform+' '+t.set).toLowerCase().indexOf(q)>-1;})) return true;
+  if(k.tone.tags.join(' ').toLowerCase().indexOf(q)>-1) return true;
+  return false;
+}
+function renderClients(){
+  var grid=$('#clientGrid');
+  var q=(state.ui.q||'').trim();
+  var list=state.clients.filter(function(k){return clientMatches(k,q);});
+  if(!state.clients.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><h3>No clients yet</h3>'+
+      '<p>Start with one client: name, a few HEX codes, the two fonts. It takes about two minutes, and every field can be filled in later.</p>'+
+      '<div class="row"><button class="btn primary" data-new="1">New client</button><button class="btn" data-sample="1">Load Northwind Coffee as a sample</button></div></div>';
+    return;
+  }
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p style="margin:0">Nothing matches “'+BK.esc(q)+'”.</p></div>';
+    return;
+  }
+  grid.innerHTML=list.map(function(k){
+    var sw=k.colors.slice(0,6).map(function(c){return '<i style="background:'+BK.normHex(c.hex)+'"></i>';}).join('');
+    if(!sw) sw='<i style="background:#EFEAE3"></i>';
+    return '<article class="ccard" data-open="'+k.id+'">'+
+      '<div class="cbar">'+sw+'</div>'+
+      '<div class="cbody">'+
+        '<div class="cname">'+BK.esc(k.name||'Untitled client')+'</div>'+
+        '<div class="cind">'+BK.esc(k.industry||'')+'</div>'+
+        '<div class="cmeta">'+BK.esc(kitSummary(k))+'</div>'+
+      '</div>'+
+      '<div class="cfoot"><span class="dt">'+BK.esc(k.updated?BK.fmtDate(k.updated):'')+'</span>'+
+        '<div class="acts"><button class="iconbtn" data-dupe="'+k.id+'">Duplicate</button>'+
+        '<button class="iconbtn del" data-del="'+k.id+'">Delete</button></div></div>'+
+    '</article>';
+  }).join('')+'<button class="addcard" data-new="1"><span>+</span>Add a client</button>';
+}
+
+/* ---------------- kit ---------------- */
+function renderKit(){
+  var k=sel();
+  if(!k){
+    $('#kitBody').classList.add('hide');
+    $('#kitEmpty').classList.remove('hide');
+    $('#kitEmpty').innerHTML='<div class="empty" style="margin-top:30px"><h3>No client open</h3><p>Create a client card first — the kit, the guide link and the copy palette all work from that card.</p><div class="row"><button class="btn primary" data-new="1">New client</button><button class="btn" data-view="clients">See clients</button></div></div>';
+    return;
+  }
+  $('#kitEmpty').classList.add('hide');
+  $('#kitBody').classList.remove('hide');
+  $('#kitName').textContent=k.name||'Untitled client';
+  $('#clientSwitch').innerHTML=state.clients.map(function(c){
+    return '<option value="'+c.id+'"'+(c.id===k.id?' selected':'')+'>'+BK.esc(c.name||'Untitled client')+'</option>';}).join('');
+
+  $('#fName').value=k.name; $('#fIndustry').value=k.industry; $('#fSite').value=k.site;
+  $('#fContact').value=k.contact; $('#fNotes').value=k.notes;
+  $('#fFontH').value=k.fonts.h; $('#fFontB').value=k.fonts.b;
+  $('#fStackH').value=k.fonts.hs; $('#fStackB').value=k.fonts.bs;
+  $('#fTone').value=k.tone.tags.join(', ');
+  $('#fBanned').value=k.tone.banned.join(', ');
+  $('#fDos').value=k.tone.dos.join('\n');
+  $('#fDonts').value=k.tone.donts.join('\n');
+  $('#specH').style.fontFamily=k.fonts.hs||k.fonts.h||'';
+  $('#specB').style.fontFamily=k.fonts.bs||k.fonts.b||'';
+  $('#stackHOut').textContent=k.fonts.hs||(k.fonts.h?'"'+k.fonts.h+'", sans-serif':'—');
+  $('#stackBOut').textContent=k.fonts.bs||(k.fonts.b?'"'+k.fonts.b+'", sans-serif':'—');
+
+  renderColors(k); renderLogos(k); renderTags(k); renderPillars(k);
+}
+function renderColors(k){
+  var t=$('#colorTable');
+  if(!k.colors.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No colours yet. Add one, or paste the HEX codes from the client\'s existing sheet.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th style="width:44px"></th><th>Name</th><th style="width:120px">HEX</th><th style="width:150px">Role</th><th style="width:170px">Contrast</th><th style="width:120px"></th></tr></thead>';
+  var rows=k.colors.map(function(c,i){
+    var hex=BK.normHex(c.hex)||'#000000';
+    var rw=BK.contrast(hex,'#ffffff'),rb=BK.contrast(hex,'#000000');
+    var lw=BK.level(rw),lb=BK.level(rb);
+    var cl=function(lv){return lv==='Fail'?'pill-bad':(lv==='AA large'?'pill-warn':'pill-ok');};
+    return '<tr>'+
+      '<td data-l="Swatch"><input type="color" data-c="'+i+':color" value="'+hex+'" aria-label="Colour '+i+'"></td>'+
+      '<td data-l="Name"><input type="text" data-c="'+i+':name" value="'+BK.esc(c.name)+'" placeholder="Forest"></td>'+
+      '<td data-l="HEX"><input type="text" class="hex" data-c="'+i+':hex" value="'+hex.toUpperCase()+'" placeholder="#1B4332" maxlength="7"></td>'+
+      '<td data-l="Role"><input type="text" data-c="'+i+':role" value="'+BK.esc(c.role)+'" placeholder="Primary" list="roleList"></td>'+
+      '<td data-l="Contrast" class="ratios">white '+rw.toFixed(1)+' <span class="'+cl(lw)+'">'+lw+'</span> · black '+rb.toFixed(1)+' <span class="'+cl(lb)+'">'+lb+'</span></td>'+
+      '<td data-l="" class="r"><button class="btn sm" data-copycolor="'+i+'">Copy</button> <button class="iconbtn del" data-cdel="'+i+'" title="Remove colour">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function renderLogos(k){
+  var t=$('#logoTable');
+  if(!k.logos.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No logos yet. A public URL is the most useful form — the client can open the file from the guide.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th style="width:64px"></th><th>Label</th><th>URL</th><th style="width:90px"></th></tr></thead>';
+  var rows=k.logos.map(function(l,i){
+    var isData=/^data:/.test(l.url||'');
+    return '<tr>'+
+      '<td data-l=""><img class="logothumb" src="'+BK.esc(l.url)+'" alt="" onerror="this.classList.add(\'broken\')"></td>'+
+      '<td data-l="Label"><input type="text" data-lg="'+i+':label" value="'+BK.esc(l.label)+'" placeholder="Primary logo"></td>'+
+      '<td data-l="URL"><input type="url" data-lg="'+i+':url" value="'+BK.esc(isData?'':l.url)+'" placeholder="https://client.com/logo.svg">'+
+        (isData?'<div class="tiny muted" style="padding:2px 7px">Uploaded image ('+Math.round(l.url.length/1024)+' KB) — kept in this browser</div>':'')+'</td>'+
+      '<td data-l="" class="r"><button class="iconbtn" data-copylogo="'+i+'" title="Copy URL">Copy</button> <button class="iconbtn del" data-ldel="'+i+'" title="Remove">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function renderTags(k){
+  var t=$('#tagTable');
+  if(!k.tags.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No hashtag sets yet. One per platform is usually enough.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th style="width:170px">Platform</th><th>Set</th><th style="width:74px">Tags</th><th style="width:110px"></th></tr></thead>';
+  var rows=k.tags.map(function(tg,i){
+    var n=(tg.set||'').split(/\s+/).filter(Boolean).length;
+    return '<tr>'+
+      '<td data-l="Platform"><input type="text" data-tg="'+i+':platform" value="'+BK.esc(tg.platform)+'" placeholder="Instagram" list="platformList"></td>'+
+      '<td data-l="Set"><input type="text" data-tg="'+i+':set" value="'+BK.esc(tg.set)+'" placeholder="#specialtycoffee #slowmornings"></td>'+
+      '<td data-l="Tags" class="tagcount">'+n+'</td>'+
+      '<td data-l="" class="r"><button class="btn sm" data-copytag="'+i+'">Copy</button> <button class="iconbtn del" data-tdel="'+i+'">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function renderPillars(k){
+  var t=$('#pillarTable');
+  if(!k.pillars.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No pillars yet. Three or four is what most accounts can actually keep up.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th>Pillar</th><th style="width:90px">Share %</th><th>Note</th><th style="width:44px"></th></tr></thead>';
+  var rows=k.pillars.map(function(p,i){
+    return '<tr>'+
+      '<td data-l="Pillar"><input type="text" data-pl="'+i+':name" value="'+BK.esc(p.name)+'" placeholder="Origin stories"></td>'+
+      '<td data-l="Share"><input type="text" data-pl="'+i+':share" value="'+BK.esc(p.share)+'" placeholder="40" maxlength="3"></td>'+
+      '<td data-l="Note"><input type="text" data-pl="'+i+':note" value="'+BK.esc(p.note)+'" placeholder="Farm, producer, processing method"></td>'+
+      '<td data-l="" class="r"><button class="iconbtn del" data-pdel="'+i+'">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+
+/* ---------------- share ---------------- */
+function payloadFor(k){
+  if(!k) return null;
+  var sec=state.ui.sec, L=lim();
+  var logos=sec.l?k.logos.filter(function(l){return l.url&&(L.embed|| !/^data:/.test(l.url));}).map(function(l){return [l.label,l.url];}):[];
+  return {v:1,n:k.name,s:k.slug,i:k.industry,w:k.site,contact:k.contact,
+    c:k.colors.map(function(c){return [c.name,BK.normHex(c.hex)||'#000000',c.role];}),
+    f:[k.fonts.h,k.fonts.b,k.fonts.hs,k.fonts.bs],
+    l:logos,
+    t:sec.v?[k.tone.tags,k.tone.banned,k.tone.dos,k.tone.donts]:[[],[],[],[]],
+    g:sec.g?k.tags.map(function(t){return [t.platform,t.set];}):[],
+    p:sec.p?k.pillars.map(function(p){return [p.name,p.share,p.note];}):[],
+    u:k.updated,by:state.settings.studio||'',bf:L.branding?1:0,
+    sec:{v:sec.v?1:0,g:sec.g?1:0,p:sec.p?1:0,l:sec.l?1:0}};
+}
+var shareToken=0;
+function renderShareShell(){
+  var k=sel();
+  if(!k){
+    $('#shareBody').classList.add('hide');$('#shareEmpty').classList.remove('hide');
+    $('#shareEmpty').innerHTML='<div class="empty" style="margin-top:26px"><h3>No client to share yet</h3><p>The guide is built from a client card. Create one first, then come back.</p><div class="row"><button class="btn primary" data-new="1">New client</button></div></div>';
+    return;
+  }
+  $('#shareEmpty').classList.add('hide');$('#shareBody').classList.remove('hide');
+  $$('[data-sec]').forEach(function(cb){cb.checked=!!state.ui.sec[cb.dataset.sec];});
+  var L=lim();
+  $('#embedLogo').checked=!!state.ui.embed;
+  $('#embedLogo').disabled=!L.embed;
+  $('#embedRow').style.opacity=L.embed?'1':'.6';
+  var uploaded=k.logos.filter(function(l){return /^data:/.test(l.url);}).length;
+  $('#embedNote').textContent=L.embed
+    ? (uploaded? uploaded+' uploaded image'+(uploaded>1?'s':'')+' will be carried inside the link. It makes the link longer.':'No uploaded images yet; this changes nothing today.')
+    : 'Solo only. Uploaded images stay in the PDF and never leave this browser.';
+  var b=$('#shareBanner');
+  b.innerHTML = L.branding
+    ? '<div class="banner free"><span>The free plan adds a small “Made with BrandKit Hub” line to the client guide, and the PDF carries a watermark.</span><button class="btn sm" data-buy="solo">See Solo</button></div>'
+    : '<div class="banner" style="background:var(--ok-soft);border:1px solid #C9E0D6;color:#14523F"><span>'+PLANS[ent().plan].label+': the guide has no footer branding and the PDF prints clean.</span></div>';
+}
+function refreshShare(){
+  var k=sel(); if(!k) return;
+  var token=++shareToken;
+  var p=payloadFor(k);
+  BK.encode(p).then(function(code){
+    if(token!==shareToken) return;
+    var base;
+    try{base=new URL('share.html',location.href).href;}catch(e){base='share.html';}
+    var url=base+'#'+code;
+    var inp=$('#shareLink'); if(inp) inp.value=url;
+    var fr=$('#shareFrame'); if(fr&&fr.getAttribute('src')!=='share.html#'+code) fr.src='share.html#'+code;
+    var meta=$('#linkMeta');
+    if(meta){
+      var note=code[0]==='z'?'compressed':'plain';
+      if(location.protocol==='file:'){
+        meta.textContent='This page is open from a file, so the link only works on this computer. Put the folder on a web host before you send a guide.';
+      }else{
+        meta.textContent=url.length.toLocaleString('en-GB')+' characters · '+note+
+          (url.length>2400?' — long. Some chat apps cut long links; send the PDF instead.':' — fine for email, chat and a QR code.');
+      }
+    }
+  }).catch(function(){
+    var meta=$('#linkMeta'); if(meta) meta.textContent='Could not build the link in this browser.';
+  });
+}
+function guideUrl(){
+  var v=$('#shareLink').value; return v||'';
+}
+function openGuide(print){
+  var v=guideUrl(); if(!v){toast('The link is still being built.');return;}
+  var url=print? v.replace('share.html#','share.html?print=1#'):v;
+  window.open(url,'_blank','noopener');
+}
+
+/* ---------------- copy items ---------------- */
+function copyItems(){
+  var out=[];
+  state.clients.forEach(function(k){
+    k.colors.forEach(function(c){
+      out.push({cid:k.id,client:k.name,label:c.name||'Colour',value:BK.normHex(c.hex)||'',kind:'colour',color:c.hex,search:(c.name+' '+c.hex+' '+c.role)});
+    });
+    if(k.fonts.h) out.push({cid:k.id,client:k.name,label:'Heading — '+k.fonts.h,value:k.fonts.hs||('"'+k.fonts.h+'", sans-serif'),kind:'font',search:'heading font '+k.fonts.h});
+    if(k.fonts.b) out.push({cid:k.id,client:k.name,label:'Body — '+k.fonts.b,value:k.fonts.bs||('"'+k.fonts.b+'", sans-serif'),kind:'font',search:'body font '+k.fonts.b});
+    k.tags.forEach(function(t){ if(t.set) out.push({cid:k.id,client:k.name,label:t.platform||'Hashtags',value:t.set,kind:'hashtag',search:(t.platform||'')+' hashtags tags '+t.set}); });
+    k.logos.forEach(function(l){ if(l.url) out.push({cid:k.id,client:k.name,label:l.label||'Logo URL',value:l.url,kind:'logo',search:'logo '+(l.label||'')}); });
+    if(k.tone.tags.length) out.push({cid:k.id,client:k.name,label:'Tone of voice',value:k.tone.tags.join(', '),kind:'tone',search:'tone voice'});
+    if(k.tone.banned.length) out.push({cid:k.id,client:k.name,label:'Never use',value:k.tone.banned.join(', '),kind:'tone',search:'banned words avoid'});
+  });
+  return out;
+}
+function brandBlock(k){
+  var L=[];
+  L.push((k.name||'Untitled client')+(k.industry?' — '+k.industry:''));
+  if(k.colors.length) L.push('Colours: '+k.colors.map(function(c){return (c.name?c.name+' ':'')+(BK.normHex(c.hex)||'').toUpperCase();}).join(' · '));
+  if(k.fonts.h) L.push('Headings: '+k.fonts.h+(k.fonts.hs?' — '+k.fonts.hs:''));
+  if(k.fonts.b) L.push('Body: '+k.fonts.b+(k.fonts.bs?' — '+k.fonts.bs:''));
+  if(k.tone.tags.length) L.push('Tone: '+k.tone.tags.join(', '));
+  if(k.tone.banned.length) L.push('Never use: '+k.tone.banned.join(', '));
+  if(k.tone.dos.length) L.push('Do: '+k.tone.dos.join(' / '));
+  if(k.tone.donts.length) L.push("Don't: "+k.tone.donts.join(' / '));
+  k.tags.forEach(function(t){ if(t.set) L.push('Hashtags ('+(t.platform||'default')+'): '+t.set); });
+  if(k.pillars.length) L.push('Pillars: '+k.pillars.map(function(p){return p.name+(p.share?' '+p.share+'%':'');}).join(' · '));
+  if(k.site) L.push('Site: '+k.site);
+  return L.join('\n');
+}
+
+/* ---------------- copy view ---------------- */
+function renderCopy(){
+  var host=$('#copyList');
+  var q=(state.ui.copyQ||'').toLowerCase().trim();
+  if(!state.clients.length){
+    host.innerHTML='<div class="empty"><p style="margin:0">Nothing to copy yet — add a client first.</p></div>';
+    return;
+  }
+  var items=copyItems().filter(function(it){
+    if(!q) return true;
+    return (it.client+' '+it.label+' '+it.value+' '+(it.search||'')).toLowerCase().indexOf(q)>-1;
+  });
+  if(!items.length){host.innerHTML='<div class="empty"><p style="margin:0">Nothing matches “'+BK.esc(q)+'”.</p></div>';return;}
+  var byClient={},order=[];
+  items.forEach(function(it){ if(!byClient[it.cid]){byClient[it.cid]={name:it.client,items:[]};order.push(it.cid);} byClient[it.cid].items.push(it); });
+  host.innerHTML=order.map(function(cid){
+    var g=byClient[cid];
+    return '<div class="copygroup"><h3>'+BK.esc(g.name||'Untitled client')+'</h3>'+g.items.map(function(it,i){
+      return '<div class="copyitem" data-copyval="'+encodeURIComponent(it.value)+'">'+
+        (it.kind==='colour'?'<span class="dot" style="background:'+BK.esc(it.color)+'"></span>':'<span class="dot" style="background:#F1EEE8"></span>')+
+        '<span class="lb">'+BK.esc(it.label)+'</span><span class="vl">'+BK.esc(it.value)+'</span>'+
+        '<button class="btn sm" data-copyval2="'+encodeURIComponent(it.value)+'">Copy</button></div>';
+    }).join('')+'</div>';
+  }).join('');
+}
+
+/* ---------------- data view ---------------- */
+function renderData(){
+  $('#fStudio').value=state.settings.studio||'';
+  var size=0;
+  try{size=(localStorage.getItem(STORE)||'').length;}catch(e){}
+  $('#storeSize').textContent=(size/1024).toFixed(1)+' KB used · '+state.clients.length+' client'+(state.clients.length===1?'':'s');
+  var L=lim();
+  var n=state.archive.length;
+  $('#verCount').textContent=L.archive?n+' of '+L.archive+' saved':'Solo only';
+  $('#archHint').textContent=L.archive?(n+' saved · '+L.archive+' allowed'):'Free keeps none';
+  $('#btnSaveVersion').disabled=!L.archive;
+  $('#archList').innerHTML=n?state.archive.map(function(a){
+    return '<div class="it"><span class="nm">'+BK.esc(a.name||'Untitled')+' — '+BK.esc(a.clientName||'')+'</span><span class="dt">'+BK.esc(BK.fmtDate(a.at))+'</span>'+
+      '<button class="btn sm" data-archrestore="'+a.id+'">Restore</button><button class="iconbtn del" data-archdel="'+a.id+'">✕</button></div>';
+  }).join(''):'<div class="tiny muted">Nothing saved yet. Save a version before a big change so you can put it back.</div>';
+}
+function renderPlan(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planSub').textContent=e.plan==='free'?(e.expired?'Your licence has expired; the hub is back on the free plan.':'Free plan: one client, watermarked PDF, footer on the guide.'):L.label+' plan: 15 clients, clean PDF, no footer.';
+  var lic=state.license;
+  $('#licState').textContent=lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+BK.fmtDate(lic.expiresAt))):'No licence in this browser.';
+  var rows=[['Client kits','1','15','15'],['Every field','Yes','Yes','Yes'],['Quick copy palette','Yes','Yes','Yes'],['Client guide link','Yes, with footer','Yes, no footer','Yes, no footer'],['PDF','Watermarked','Clean','Clean'],['Uploaded logos in links','—','Yes','Yes'],['Saved versions','—','20 per client','20 per client'],['JSON and CSV export','Yes','Yes','Yes']];
+  $('#limTable').innerHTML='<thead><tr><th>What you get</th><th>Free</th><th>Solo</th><th>Lifetime</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+BK.esc(r[0])+'</td><td>'+BK.esc(r[1])+'</td><td>'+BK.esc(r[2])+'</td><td>'+BK.esc(r[3])+'</td></tr>';}).join('')+'</tbody>';
+}
+
+/* ---------------- actions ---------------- */
+function newClient(seed){
+  var L=lim();
+  if(state.clients.length>=L.clients) return paywall('clients');
+  var k=normKit(seed||{name:'',updated:new Date().toISOString()});
+  k.colors=[{name:'Primary',hex:'#141118',role:'Primary'}];
+  state.clients.push(k); state.sel=k.id;
+  state.ui.view='kit'; render(); toast('Client created. Add the colours and the two fonts.');
+}
+var SAMPLE=function(){
+  return {name:'Northwind Coffee',slug:'northwind-coffee',industry:'Specialty coffee roastery',
+    site:'northwindcoffee.com',contact:'hello@northwindcoffee.com',
+    notes:'Two shops; the roastery also sells wholesale. The shops’ staff use the guide for stories.',
+    colors:[{name:'Forest',hex:'#1b4332',role:'Primary'},{name:'Moss',hex:'#2d6a4f',role:'Secondary'},
+      {name:'Mint',hex:'#95d5b2',role:'Accent'},{name:'Cream',hex:'#f8f4e3',role:'Background'},
+      {name:'Ink',hex:'#12211b',role:'Text'},{name:'Clay',hex:'#c4703f',role:'Accent'}],
+    fonts:{h:'Canela',b:'Inter',hs:'"Canela", Georgia, serif',bs:'"Inter", -apple-system, "Segoe UI", sans-serif'},
+    logos:[{label:'Primary logo',url:'assets/sample-logo.svg'},{label:'Mark on dark',url:'assets/sample-mark.svg'}],
+    tone:{tags:['warm','dry','specific'],banned:['cheap','guys','artisanal'],
+      dos:['Name the origin and the roast date','Write like you are talking across the counter','One idea per post'],
+      donts:['Do not use exclamation marks in headlines','Do not call the coffee “content”','No stock photos of latte art']},
+    tags:[{platform:'Instagram',set:'#specialtycoffee #slowmornings #northwindcoffee #filtercoffee #roastery'},
+      {platform:'TikTok',set:'#coffeetok #roastery #pourover #specialtycoffee'},
+      {platform:'LinkedIn',set:'#specialtycoffee #wholesalecoffee #coffeebusiness'}],
+    pillars:[{name:'Origin stories',share:'40',note:'Farm, producer, processing method'},
+      {name:'Brew at home',share:'35',note:'Method, grind, ratio'},
+      {name:'Shop life',share:'25',note:'Staff, the morning queue, the corner table'}],
+    updated:new Date().toISOString()};
+};
+var SAMPLE2=function(){
+  return {name:'Meadow Fitness',slug:'meadow-fitness',industry:'Neighbourhood gym and classes',
+    site:'meadowfitness.co',contact:'team@meadowfitness.co',
+    colors:[{name:'Chalk',hex:'#f2efe9',role:'Background'},{name:'Slate',hex:'#252b2f',role:'Text'},
+      {name:'Signal',hex:'#e4572e',role:'Primary'},{name:'Fern',hex:'#4f7942',role:'Secondary'}],
+    fonts:{h:'Söhne',b:'Inter',hs:'"Söhne", "Helvetica Neue", sans-serif',bs:'"Inter", sans-serif'},
+    logos:[{label:'Logo',url:'assets/sample-logo.svg'}],
+    tone:{tags:['encouraging','plain','local'],banned:['grind','beast mode','no excuses'],
+      dos:['Say the class name and the time','Mention the coach by first name'],donts:['No before-and-after photos']},
+    tags:[{platform:'Instagram',set:'#meadowfitness #neighbourhoodgym #classschedule'}],
+    pillars:[{name:'Class times',share:'50',note:'What is on this week'},{name:'Coaches',share:'30',note:'Who is teaching'},{name:'Members',share:'20',note:'With permission only'}],
+    updated:new Date().toISOString()};
+};
+
+function paywall(what){
+  var map={
+    clients:['The free plan holds one client','You can keep one client kit on the free plan. Solo holds 15, which covers the clients you manage.'],
+    archive:['Saved versions are part of Solo','Save a copy of a kit before a big change and put it back if the client changes their mind.'],
+    embed:['Uploaded logos in a link are part of Solo','Free keeps uploaded images in this browser. Solo can carry them inside the guide link so the client sees the logo.']
+  };
+  var m=map[what]||['Solo feature',''];
+  openDialog(m[0],'<p>'+BK.esc(m[1])+'</p>'+priceList(),
+    [{label:'Not now',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+}
+function priceList(){
+  return '<ul><li><b>Solo — $9 a month.</b> 15 clients, clean PDF, no footer, uploaded logos in links, 20 saved versions per client. $6 with the launch code EARLYBIRD while it runs.</li>'+
+    '<li><b>Lifetime — $19 once.</b> The same, paid once, no renewal.</li>'+
+    '<li><b>Free — $0.</b> One client, watermarked PDF, a small footer on the guide.</li>'+
+    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record; Gumroad and Payhip sell the same licence.</li></ul>';
+}
+
+/* ---------------- dialogs ---------------- */
+function openDialog(title,body,actions){
+  $('#dlgTitle').textContent=title;
+  $('#dlgBody').innerHTML=body;
+  var f=$('#dlgFoot'); f.innerHTML='';
+  (actions||[{label:'Close',cls:'primary',fn:closeDialog}]).forEach(function(a){
+    var b=document.createElement('button'); b.className='btn '+(a.cls||''); b.textContent=a.label;
+    b.addEventListener('click',a.fn); f.appendChild(b);
+  });
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function closeDialog(){ if($('#dlg').open) $('#dlg').close(); }
+$('#dlg').addEventListener('click',function(e){ if(e.target===$('#dlg')) closeDialog(); });
+
+var CHECKOUT={polar:{solo:'',life:''},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+function openCheckout(){
+  openDialog('Where to buy Solo',
+    '<p><b>Solo is $9 a month, or $19 once for lifetime.</b> The launch code <span class="mono">EARLYBIRD</span> takes Solo to $6 a month while the coupon runs; the standard price stays visible, and nothing counts down.</p>'+
+    priceList()+
+    '<p class="small muted">Payment and tax receipts come from the provider, which is the merchant of record. The key arrives by email; paste it under <b>Plan → Enter a licence key</b>.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar',cls:'violet',fn:function(){go('polar','solo');}},
+     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','solo');}},
+     {label:'Payhip',cls:'primary',fn:function(){go('payhip','solo');}}]);
+}
+/* checkout dialog buttons are built as real handlers above; [data-buy] is only
+   used by the three plan cards and the paywall banner. */
+function go(provider,kind){
+  var url=(CHECKOUT[provider]||{})[kind];
+  if(url){window.open(url,'_blank','noopener');return;}
+  openDialog('Checkout is not connected yet',
+    '<p>The '+BK.esc(provider)+' link has not been pasted into <span class="mono">CHECKOUT</span> in this build.</p>'+
+    '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and the client count. You will get a payment link and a key; nothing is charged until you pay.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('BrandKit Hub — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nClients: '+state.clients.length+'\nName:');}}]);
+}
+
+/* ---------------- clipboard ---------------- */
+var tT=null;
+function toast(m){
+  var t=$('#toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(tT); tT=setTimeout(function(){t.classList.remove('show');},2200);
+}
+function copyText(text,el){
+  if(!text) return;
+  var done=function(ok){
+    if(ok){
+      toast('Copied '+(text.length>44?text.slice(0,42)+'…':text));
+      if(el&&el.classList){el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},700);}
+    }else toast('Copy blocked by the browser — select the text and press ⌘C.');
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){legacy(text,done);});
+  }else legacy(text,done);
+}
+function legacy(text,done){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta);
+    ta.select(); var ok=document.execCommand('copy'); ta.remove(); done(!!ok);
+  }catch(e){done(false);}
+}
+
+/* ---------------- palette ---------------- */
+var palItems=[],palActive=0;
+function openPalette(){
+  $('#pal').classList.remove('hide');
+  $('#pal').classList.toggle('single',state.clients.length<2);
+  $('#palQ').value=''; renderPalette('');
+  setTimeout(function(){$('#palQ').focus();},30);
+}
+function closePalette(){$('#pal').classList.add('hide');}
+function renderPalette(q){
+  q=(q||'').toLowerCase().trim();
+  palItems=copyItems().filter(function(it){
+    if(!q) return true;
+    return (it.client+' '+it.label+' '+it.value+' '+(it.search||'')).toLowerCase().indexOf(q)>-1;
+  }).slice(0,40);
+  palActive=0;
+  var host=$('#palList');
+  if(!palItems.length){host.innerHTML='<div class="palempty">'+(state.clients.length?'Nothing matches that.':'No clients yet — add one first.')+'</div>';return;}
+  host.innerHTML=palItems.map(function(it,i){
+    return '<div class="palit'+(i===0?' on':'')+'" data-pal="'+i+'">'+
+      (it.kind==='colour'?'<span class="dot" style="background:'+BK.esc(it.color)+'"></span>':'<span class="dot" style="background:#F1EEE8"></span>')+
+      '<span class="cl">'+BK.esc(it.client||'')+'</span><span class="lb">'+BK.esc(it.label)+'</span><span class="vl">'+BK.esc(it.value)+'</span></div>';
+  }).join('');
+}
+function palMove(d){
+  if(!palItems.length) return;
+  palActive=(palActive+d+palItems.length)%palItems.length;
+  $$('#palList .palit').forEach(function(el,i){el.classList.toggle('on',i===palActive);});
+  var el=$$('#palList .palit')[palActive]; if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+}
+function palCopy(i){
+  var it=palItems[i]; if(!it) return;
+  copyText(it.value);
+}
+
+/* ---------------- events: navigation ---------------- */
+document.addEventListener('click',function(ev){
+  var v=ev.target.closest('[data-view]');
+  if(v){setView(v.dataset.view);return;}
+  if(ev.target.closest('#btnNewClient')||ev.target.closest('[data-new]')){newClient();return;}
+  if(ev.target.closest('#btnSample')||ev.target.closest('[data-sample]')){
+    var haveS=state.clients.some(function(c){return c.name==='Northwind Coffee';});
+    if(state.clients.length>=lim().clients&&!haveS) return paywall('clients');
+    var k=normKit(SAMPLE()); state.clients.push(k); state.sel=k.id; state.ui.view='kit'; render();
+    toast('Sample client loaded. Everything in it can be edited.');
+    return;
+  }
+  var du=ev.target.closest('[data-dupe]');
+  if(du){
+    if(state.clients.length>=lim().clients) return paywall('clients');
+    var src=state.clients.filter(function(c){return c.id===du.dataset.dupe;})[0];
+    if(!src) return;
+    var cp=JSON.parse(JSON.stringify(src)); cp.id='c'+BK.uid(); cp.name=(src.name||'Client')+' (copy)'; cp.updated=new Date().toISOString();
+    state.clients.push(normKit(cp)); state.sel=cp.id; render(); toast('Duplicated.'); return;
+  }
+  var dl=ev.target.closest('[data-del]');
+  if(dl){
+    /* handled before [data-open] so Delete inside a card does not open it */
+    var id=dl.dataset.del, him=state.clients.filter(function(c){return c.id===id;})[0];
+    openDialog('Delete this client?',
+      '<p><b>'+BK.esc(him?him.name:'This client')+'</b> and its colours, rules and hashtags will be removed from this browser. Export the JSON first if it might be needed again.</p>',
+      [{label:'Keep it',cls:'ghost',fn:closeDialog},
+       {label:'Delete',cls:'primary',fn:function(){
+          state.clients=state.clients.filter(function(c){return c.id!==id;});
+          state.archive=state.archive.filter(function(a){return a.clientId!==id;});
+          if(state.sel===id) state.sel=state.clients[0]?state.clients[0].id:'';
+          closeDialog(); render(); toast('Client deleted.');
+        }}]);
+    return;
+  }
+  var op=ev.target.closest('[data-open]');
+  if(op){state.sel=op.dataset.open;setView('kit');return;}
+  if(ev.target.closest('#btnPalette')){openPalette();return;}
+  if(ev.target.id==='pal'){closePalette();return;}
+  var pi=ev.target.closest('[data-pal]');
+  if(pi){palCopy(parseInt(pi.dataset.pal,10));return;}
+  var cv=ev.target.closest('[data-copyval2]');
+  if(cv){copyText(decodeURIComponent(cv.dataset.copyval2),ev.target.closest('.copyitem'));return;}
+  var ci=ev.target.closest('[data-copyval]');
+  if(ci&&!cv){copyText(decodeURIComponent(ci.dataset.copyval));return;}
+  var cc=ev.target.closest('[data-copycolor]');
+  if(cc){var kk=sel(); if(kk){var i=parseInt(cc.dataset.copycolor,10); if(kk.colors[i]) copyText(BK.normHex(kk.colors[i].hex));} return;}
+  var cl=ev.target.closest('[data-copylogo]');
+  if(cl){var k2=sel(); if(k2){var l=k2.logos[parseInt(cl.dataset.copylogo,10)]; if(l) copyText(l.url);} return;}
+  var ct=ev.target.closest('[data-copytag]');
+  if(ct){var k3=sel(); if(k3){var t=k3.tags[parseInt(ct.dataset.copytag,10)]; if(t) copyText(t.set);} return;}
+  if(ev.target.closest('#btnFullBlock')){
+    var k4=sel(); if(!k4){toast('Open a client first.');return;} copyText(brandBlock(k4)); return;
+  }
+});
+$('#cSearch').addEventListener('input',function(){state.ui.q=this.value;renderClients();});
+$('#copySearch').addEventListener('input',function(){state.ui.copyQ=this.value;renderCopy();});
+$('#clientSwitch').addEventListener('change',function(){state.sel=this.value;render();});
+
+/* ---------------- events: kit fields ---------------- */
+document.addEventListener('change',function(ev){
+  var t=ev.target,k=sel();
+  if(t.id==='clientSwitch') return;
+  if(t.matches('[data-k]')&&k){k[t.dataset.k]=t.value;touch();render();return;}
+  if(t.matches('[data-c]')&&k){
+    var p=t.dataset.c.split(':'),i=parseInt(p[0],10),f=p[1];
+    if(!k.colors[i]) return;
+    if(f==='hex'){var h=BK.normHex(t.value); k.colors[i].hex=h||k.colors[i].hex; if(!h) toast('That is not a HEX code — kept the old one.'); }
+    else if(f==='color'){k.colors[i].hex=BK.normHex(t.value);}
+    else k.colors[i][f]=t.value;
+    touch(); render(); return;
+  }
+  if(t.matches('[data-f]')&&k){k.fonts[t.dataset.f]=t.value;touch();render();return;}
+  if(t.matches('[data-lg]')&&k){
+    var q=t.dataset.lg.split(':'),j=parseInt(q[0],10);
+    if(!k.logos[j]) return;
+    k.logos[j][q[1]]=t.value; touch(); render(); return;
+  }
+  if(t.matches('[data-voice]')&&k){
+    var vf=t.dataset.voice;
+    if(vf==='tags'||vf==='banned') k.tone[vf]=t.value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+    else k.tone[vf]=t.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    touch(); render(); return;
+  }
+  if(t.matches('[data-tg]')&&k){
+    var r=t.dataset.tg.split(':'),n=parseInt(r[0],10);
+    if(!k.tags[n]) return;
+    k.tags[n][r[1]]=t.value; touch(); render(); return;
+  }
+  if(t.matches('[data-pl]')&&k){
+    var s=t.dataset.pl.split(':'),m=parseInt(s[0],10);
+    if(!k.pillars[m]) return;
+    k.pillars[m][s[1]]=t.value; touch(); render(); return;
+  }
+  if(t.matches('[data-sec]')){state.ui.sec[t.dataset.sec]=t.checked?1:0;render();return;}
+  if(t.id==='embedLogo'){
+    if(t.checked&&!lim().embed){t.checked=false;paywall('embed');return;}
+    state.ui.embed=t.checked;render();return;
+  }
+  if(t.id==='fStudio'){state.settings.studio=t.value;save();return;}
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target,k=sel();
+  if(t.matches('input[type=color][data-c]')&&k){
+    var p=t.dataset.c.split(':'),i=parseInt(p[0],10);
+    if(k.colors[i]){
+      k.colors[i].hex=BK.normHex(t.value);
+      var row=t.closest('tr'); var hx=row?row.querySelector('[data-c="'+i+':hex"]'):null;
+      if(hx) hx.value=k.colors[i].hex;
+      save();
+    }
+  }
+});
+
+/* ---------------- buttons: kit ---------------- */
+$('#btnAddColor').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  if(k.colors.length>=12){toast('Twelve colours is already a lot for one brand.');return;}
+  k.colors.push({name:'',hex:'#5a31f4',role:''}); touch(); render();
+});
+$('#btnPasteHex').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  openDialog('Paste HEX codes',
+    '<p>Paste anything that contains HEX codes — a palette note, a CSS file, a brand sheet. Each one becomes a swatch you can rename.</p>'+
+    '<textarea id="hexBox" rows="5" placeholder="#1B4332, #2D6A4F&#10;#95D5B2 #F8F4E3"></textarea>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Add them',cls:'violet',fn:function(){
+        var txt=$('#hexBox').value||'';
+        var found=(txt.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||[]);
+        var added=0;
+        found.forEach(function(h){
+          var hex=BK.normHex(h); if(!hex) return;
+          if(k.colors.some(function(c){return BK.normHex(c.hex)===hex;})) return;
+          k.colors.push({name:'',hex:hex,role:''}); added++;
+        });
+        closeDialog(); if(added){touch();render();toast(added+' colour'+(added>1?'s':'')+' added.');}
+        else toast('No new HEX codes found.');
+      }}]);
+});
+$('#btnAddLogo').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  k.logos.push({label:'',url:''}); touch(); render();
+});
+$('#btnUploadLogo').addEventListener('click',function(){$('#logoFile').click();});
+$('#logoFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var k=sel(); if(!k) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var url=String(rd.result||'');
+    k.logos.push({label:f.name.replace(/\.[a-z0-9]+$/i,''),url:url});
+    touch(); render();
+    toast('Image added ('+Math.round(url.length/1024)+' KB). It stays in this browser.');
+  };
+  rd.readAsDataURL(f); e.target.value='';
+});
+$('#btnAddTag').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  k.tags.push({platform:PLATFORMS[k.tags.length%PLATFORMS.length],set:''}); touch(); render();
+});
+$('#btnAddPillar').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  k.pillars.push({name:'',share:'',note:''}); touch(); render();
+});
+$('#btnCopyStackH').addEventListener('click',function(){
+  var k=sel(); if(k) copyText(k.fonts.hs||(k.fonts.h?'"'+k.fonts.h+'", sans-serif':''));
+});
+$('#btnCopyStackB').addEventListener('click',function(){
+  var k=sel(); if(k) copyText(k.fonts.bs||(k.fonts.b?'"'+k.fonts.b+'", sans-serif':''));
+});
+$('#btnCopyLink').addEventListener('click',function(){var v=guideUrl(); if(v) copyText(v); else toast('The link is still being built.');});
+$('#btnOpenGuide').addEventListener('click',function(){openGuide(false);});
+$('#btnPrintGuide').addEventListener('click',function(){openGuide(true);});
+
+/* paste a brand sheet into the open kit */
+$('#btnPasteSheet').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  openDialog('Paste a brand sheet',
+    '<p>Text from Notion, a client brief or an old guideline. Recognised: <b>Client:</b>, <b>Heading:</b>, <b>Body:</b>, <b>Tone:</b>, <b>Banned:</b>, <b>Do:</b>, <b>Don\'t:</b>, <b>Hashtags:</b>, HEX codes and pillars.</p>'+
+    '<textarea id="sheetBox" rows="8" placeholder="Client: Northwind Coffee&#10;#1B4332 #2D6A4F #95D5B2&#10;Heading: Canela&#10;Body: Inter&#10;Tone: warm, dry, specific"></textarea>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Add to this client',cls:'violet',fn:function(){
+        var r=BK.parseBrandSheet($('#sheetBox').value||'');
+        closeDialog(); applyParsed(k,r); touch(); render();
+      }}]);
+});
+function applyParsed(k,r){
+  var added=0;
+  r.colors.forEach(function(c){
+    if(k.colors.some(function(x){return BK.normHex(x.hex)===BK.normHex(c.hex);})) return;
+    k.colors.push({name:c.name,hex:c.hex,role:c.role}); added++;
+  });
+  if(!k.name&&r.name) k.name=r.name;
+  if(!k.fonts.h&&r.fonts.h) k.fonts.h=r.fonts.h;
+  if(!k.fonts.b&&r.fonts.b) k.fonts.b=r.fonts.b;
+  if(!k.fonts.hs&&r.fonts.hs) k.fonts.hs=r.fonts.hs;
+  if(!k.fonts.bs&&r.fonts.bs) k.fonts.bs=r.fonts.bs;
+  r.tone.forEach(function(t){ if(k.tone.tags.indexOf(t)<0) k.tone.tags.push(t); });
+  r.banned.forEach(function(t){ if(k.tone.banned.indexOf(t)<0) k.tone.banned.push(t); });
+  r.dos.forEach(function(t){ if(k.tone.dos.indexOf(t)<0) k.tone.dos.push(t); });
+  r.donts.forEach(function(t){ if(k.tone.donts.indexOf(t)<0) k.tone.donts.push(t); });
+  if(r.tags.length){
+    if(!k.tags.length) k.tags.push({platform:'Instagram',set:''});
+    var set=k.tags[0].set?k.tags[0].set.split(/\s+/):[];
+    r.tags.forEach(function(t){ if(set.indexOf(t)<0) set.push(t); });
+    k.tags[0].set=set.join(' ');
+  }
+  if(r.pillars.length&&!k.pillars.length) k.pillars=r.pillars;
+  toast(added? added+' colour'+(added>1?'s':'')+', '+r.tags.length+' hashtags and the rest were added.':'Text read; matching fields were filled.');
+}
+
+/* ---------------- data buttons ---------------- */
+$('#btnExportJson').addEventListener('click',function(){
+  var data={app:'brandkithub',v:1,exportedAt:new Date().toISOString(),settings:state.settings,clients:state.clients,archive:state.archive};
+  download(JSON.stringify(data,null,2),'brandkithub-'+isoDate()+'.json','application/json');
+  toast('JSON downloaded.');
+});
+$('#btnImportJson').addEventListener('click',function(){$('#jsonFile').click();});
+$('#jsonFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var o=JSON.parse(rd.result);
+      if(!o||!Array.isArray(o.clients)) throw new Error('not a BrandKit Hub file');
+      openDialog('Replace everything with this file?',
+        '<p>The file holds <b>'+o.clients.length+' client'+(o.clients.length===1?'':'s')+'</b>. Importing replaces what is in this browser now.</p>',
+        [{label:'Cancel',cls:'ghost',fn:closeDialog},
+         {label:'Replace',cls:'primary',fn:function(){
+            state.clients=o.clients.map(normKit);
+            state.settings=Object.assign({studio:''},o.settings||{});
+            state.archive=Array.isArray(o.archive)?o.archive:[];
+            state.sel=state.clients[0]?state.clients[0].id:'';
+            closeDialog(); render(); toast('Imported '+state.clients.length+' client'+(state.clients.length===1?'':'s')+'.');
+          }}]);
+    }catch(err){toast('That file is not a BrandKit Hub backup.');}
+  };
+  rd.readAsText(f); e.target.value='';
+});
+$('#btnExportCsv').addEventListener('click',function(){
+  var head=['client','industry','website','contact','colors','heading','body','heading_stack','body_stack','tone','banned','hashtags','pillars','notes'];
+  var lines=[head.join(',')];
+  state.clients.forEach(function(k){
+    lines.push([k.name,k.industry,k.site,k.contact,
+      k.colors.map(function(c){return (c.name?c.name+' ':'')+BK.normHex(c.hex);}).join('|'),
+      k.fonts.h,k.fonts.b,k.fonts.hs,k.fonts.bs,
+      k.tone.tags.join('|'),k.tone.banned.join('|'),
+      k.tags.map(function(t){return t.platform+': '+t.set;}).join('|'),
+      k.pillars.map(function(p){return p.name+(p.share?':'+p.share:'');}).join('|'),
+      k.notes].map(csvCell).join(','));
+  });
+  download(lines.join('\n'),'brandkithub-'+isoDate()+'.csv','text/csv;charset=utf-8');
+  toast('CSV downloaded.');
+});
+$('#btnImportCsv').addEventListener('click',function(){$('#csvFile').click();});
+$('#csvFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var rows=parseCsv(rd.result);
+    if(rows.error){toast(rows.error);return;}
+    var room=lim().clients-state.clients.length;
+    if(room<=0){paywall('clients');return;}
+    var take=rows.clients.slice(0,room);
+    take.forEach(function(c){state.clients.push(normKit(c));});
+    if(!state.sel&&state.clients[0]) state.sel=state.clients[0].id;
+    render();
+    toast(take.length+' client'+(take.length===1?'':'s')+' imported'+(rows.clients.length>take.length?' · the rest needs Solo':'')+'.');
+  };
+  rd.readAsText(f); e.target.value='';
+});
+$('#btnPasteNew').addEventListener('click',function(){
+  if(state.clients.length>=lim().clients) return paywall('clients');
+  openDialog('New client from a pasted sheet',
+    '<p>Paste the text. The parser pulls out the name, HEX codes, fonts, tone, banned words and hashtags, and makes a new client card.</p>'+
+    '<textarea id="newSheet" rows="9" placeholder="Client: Meadow Fitness&#10;#E4572E #4F7942 #F2EFE9 #252B2F&#10;Heading: Söhne&#10;Body: Inter&#10;Tone: encouraging, plain, local&#10;Banned: grind, beast mode"></textarea>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Create the client',cls:'violet',fn:function(){
+        var r=BK.parseBrandSheet($('#newSheet').value||'');
+        closeDialog();
+        var k=normKit({name:r.name||'Imported client',fonts:r.fonts,updated:new Date().toISOString()});
+        k.colors=r.colors.map(function(c){return {name:c.name,hex:c.hex,role:c.role};});
+        k.tone={tags:r.tone,banned:r.banned,dos:r.dos,donts:r.donts};
+        if(r.tags.length) k.tags=[{platform:'Instagram',set:r.tags.join(' ')}];
+        k.pillars=r.pillars;
+        state.clients.push(k); state.sel=k.id; state.ui.view='kit'; render();
+        toast('Client created from the sheet.');
+      }}]);
+});
+$('#btnSaveVersion').addEventListener('click',function(){
+  var k=sel(); if(!k) return;
+  var L=lim(); if(!L.archive) return paywall('archive');
+  var mine=state.archive.filter(function(a){return a.clientId===k.id;});
+  if(mine.length>=L.archive){toast('This client already has '+L.archive+' saved versions. Remove one first.');return;}
+  state.archive.unshift({id:'a'+BK.uid(),clientId:k.id,clientName:k.name,name:k.name||'Untitled',
+    at:new Date().toISOString(),kit:JSON.parse(JSON.stringify(k))});
+  render(); toast('Version saved.');
+});
+$('#btnReset').addEventListener('click',function(){
+  openDialog('Delete everything in this browser?',
+    '<p>Every client kit and saved version will be removed from this browser. There is no copy on a server. Export the JSON first if you might want it back.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Delete it all',cls:'primary',fn:function(){
+        try{localStorage.removeItem(STORE);}catch(e){}
+        state=blankState(); closeDialog(); render(); toast('Everything in this browser was deleted.');
+      }}]);
+});
+$('#btnLicense').addEventListener('click',function(){
+  openDialog('Enter a licence key',
+    '<p>The key is on the receipt from Polar, Gumroad or Payhip. It turns Solo on in this browser.</p>'+
+    '<input id="licBox" type="text" placeholder="BK-SOLO-XXXX-XXXX" value="'+(state.license?BK.esc(state.license.key):'')+'">'+
+    '<p class="hint" style="margin-top:8px">Solo keys start with BK-SOLO and run for 90 days from activation; a monthly subscription issues a new one. Lifetime keys start with BK-LIFE and do not expire.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Turn it on',cls:'violet',fn:function(){
+        var key=$('#licBox').value.trim().toUpperCase();
+        if(!/^BK-(SOLO|LIFE)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)){toast('That does not look like a BrandKit Hub key.');return;}
+        var exp=null,kind=key.indexOf('BK-LIFE')===0?'life':'solo';
+        if(kind==='solo'){var d=new Date();d.setDate(d.getDate()+90);exp=d.toISOString();}
+        state.license={key:key,kind:kind,startedAt:new Date().toISOString(),expiresAt:exp};
+        closeDialog(); render();
+        toast(kind==='life'?'Lifetime licence on.':'Solo is on until '+BK.fmtDate(exp)+'.');
+      }}]);
+});
+$('#btnCheckout').addEventListener('click',openCheckout);
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-buy]'); if(!b) return;
+  var kind=b.dataset.buy;
+  if(kind==='solo'){openCheckout();return;}
+  openDialog('Lifetime — $19, paid once',
+    '<p><b>The same as Solo, paid once.</b> 15 clients, clean PDF, no footer, uploaded logos in links, saved versions. No renewal.</p>'+priceList(),
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar — $19',cls:'violet',fn:function(){go('polar','life');}},
+     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','life');}},
+     {label:'Payhip',cls:'primary',fn:function(){go('payhip','life');}}]);
+});
+
+/* archive actions */
+document.addEventListener('click',function(ev){
+  var r=ev.target.closest('[data-archrestore]');
+  if(r){
+    var a=state.archive.filter(function(x){return x.id===r.dataset.archrestore;})[0];
+    if(!a) return;
+    openDialog('Put this version back?',
+      '<p><b>'+BK.esc(a.name)+'</b> from '+BK.esc(BK.fmtDate(a.at))+' replaces the current kit for this client.</p>',
+      [{label:'Cancel',cls:'ghost',fn:closeDialog},
+       {label:'Restore',cls:'violet',fn:function(){
+          var k=normKit(a.kit); var i=state.clients.findIndex(function(c){return c.id===k.id;});
+          if(i>-1) state.clients[i]=k; else state.clients.push(k);
+          state.sel=k.id; closeDialog(); render(); toast('Restored.');
+        }}]);
+    return;
+  }
+  var d=ev.target.closest('[data-archdel]');
+  if(d){state.archive=state.archive.filter(function(x){return x.id!==d.dataset.archdel;});render();return;}
+});
+
+/* palette keys */
+$('#palQ').addEventListener('input',function(){renderPalette(this.value);});
+$('#palQ').addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'){e.preventDefault();palMove(1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();palMove(-1);}
+  else if(e.key==='Enter'){e.preventDefault();palCopy(palActive);}
+  else if(e.key==='Escape'){e.preventDefault();closePalette();}
+});
+document.addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();$('#pal').classList.contains('hide')?openPalette():closePalette();return;}
+  if(e.key==='Escape'&&!$('#pal').classList.contains('hide')){closePalette();}
+});
+
+/* ---------------- utilities ---------------- */
+function isoDate(){return new Date().toISOString().slice(0,10);}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function download(text,name,type){
+  var blob=new Blob([text],{type:type||'text/plain'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function parseCsv(text){
+  var raw=String(text||'').replace(/\r/g,'').split('\n').filter(function(l){return l.trim();});
+  if(!raw.length) return {error:'The file is empty.'};
+  var head=splitCsvLine(raw[0]).map(function(h){return h.trim().toLowerCase();});
+  var iName=head.indexOf('client');
+  if(iName<0) return {error:'No “client” column in the first row.'};
+  var ix=function(names){for(var i=0;i<names.length;i++){var j=head.indexOf(names[i]);if(j>-1)return j;}return -1;};
+  var iInd=ix(['industry']),iSite=ix(['website','site']),iCon=ix(['contact']),iCol=ix(['colors','colours']),
+      iH=ix(['heading']),iB=ix(['body']),iTone=ix(['tone']),iBan=ix(['banned']),iTag=ix(['hashtags']),
+      iPil=ix(['pillars']),iNote=ix(['notes']);
+  var clients=[];
+  for(var r=1;r<raw.length;r++){
+    var c=splitCsvLine(raw[r]);
+    var name=(c[iName]||'').trim(); if(!name) continue;
+    var colors=(iCol>-1?c[iCol]:'').split('|').map(function(s){
+      var m=String(s).match(/(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})/);
+      return m?{name:String(s).replace(/(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})/,'').trim(),hex:BK.normHex(m[1]),role:''}:null;
+    }).filter(Boolean);
+    var tags=(iTag>-1?c[iTag]:'').split('|').map(function(s){
+      var p=String(s); var m=p.match(/^([^:]+):\s*(.*)$/);
+      return m?{platform:m[1].trim(),set:m[2].trim()}:{platform:'',set:p.trim()};
+    }).filter(function(t){return t.set;});
+    clients.push(normKit({name:name,industry:iInd>-1?c[iInd]:'',site:iSite>-1?c[iSite]:'',contact:iCon>-1?c[iCon]:'',
+      colors:colors,fonts:{h:iH>-1?c[iH]:'',b:iB>-1?c[iB]:''},
+      tone:{tags:(iTone>-1?c[iTone]:'').split('|').filter(Boolean),banned:(iBan>-1?c[iBan]:'').split('|').filter(Boolean),dos:[],donts:[]},
+      tags:tags,pillars:(iPil>-1?c[iPil]:'').split('|').filter(Boolean).map(function(s){var m=String(s).match(/^(.*?)(?::(\d+))?$/);return {name:m[1],share:m[2]||'',note:''};}),
+      notes:iNote>-1?c[iNote]:'',updated:new Date().toISOString()}));
+  }
+  return {clients:clients};
+}
+function splitCsvLine(line){
+  var out=[],cur='',q=false;
+  for(var i=0;i<line.length;i++){
+    var ch=line[i];
+    if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){out.push(cur);cur='';}
+    else cur+=ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  var q=new URLSearchParams(location.search);
+  var had=load();
+  if(q.get('reset')==='1'){state=blankState();try{localStorage.removeItem(STORE);}catch(e){}had=false;}
+  var blocked=null, pendingSheet=null;
+  if(q.get('sample')==='1'){
+    var k=normKit(SAMPLE());
+    var already=state.clients.filter(function(c){return c.name==='Northwind Coffee';})[0];
+    if(already){state.sel=already.id;state.ui.view='kit';had=true;}
+    else if(!state.clients.length||q.get('reset')==='1'||state.clients.length<lim().clients){state.clients.push(k);state.sel=k.id;state.ui.view='kit';had=true;}
+    else blocked='sample';
+  }
+  if(q.get('sample')==='2'){
+    var k2=normKit(SAMPLE2());
+    if(state.clients.length<lim().clients||q.get('reset')==='1'){state.clients.push(k2);state.sel=k2.id;state.ui.view='kit';had=true;}
+    else blocked='sample';
+  }
+  if(q.get('sheet')){
+    var r=BK.parseBrandSheet(q.get('sheet'));
+    if(state.clients.length>=lim().clients){pendingSheet=q.get('sheet');}
+    if(state.clients.length<lim().clients){
+      var ks=normKit({name:r.name||'Imported client',fonts:r.fonts,updated:new Date().toISOString()});
+      ks.colors=r.colors.map(function(c){return {name:c.name,hex:c.hex,role:c.role};});
+      ks.tone={tags:r.tone,banned:r.banned,dos:r.dos,donts:r.donts};
+      if(r.tags.length) ks.tags=[{platform:'Instagram',set:r.tags.join(' ')}];
+      ks.pillars=r.pillars;
+      state.clients.push(ks); state.sel=ks.id; state.ui.view='kit'; had=true;
+    }
+  }
+  render();
+  if(!had&&!state.clients.length) state.ui.view='clients';
+  if(blocked==='sample'){
+    openDialog('This browser already has its free client',
+      '<p>The sample would be a second client, and the free plan holds one. Your existing kit is untouched.</p>'+priceList(),
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+  }
+  if(pendingSheet){
+    openDialog('One client at a time',
+      '<p>There is no room for a new client on the free plan. Open your existing client and use <b>Paste a brand sheet</b> in Details — it fills the fields that are empty and adds the colours it finds.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+  }
+}
+window.BKApp={state:function(){return state;},ent:ent,payloadFor:payloadFor,brandBlock:brandBlock,copyItems:copyItems,
+  setView:setView,parseCsv:parseCsv,applyParsed:applyParsed,version:'1.0'};
+boot();
+})();
+</script>
+</body>
+</html>

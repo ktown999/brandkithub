@@ -541,6 +541,36 @@ Pillars: origin stories, brew at home, shop life</textarea>
 "use strict";
 var $=function(s){return document.querySelector(s);};
 var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
+var CHECKOUT_SUCCESS='https://ktown999.github.io/brandkithub/app.html?checkout_id={CHECKOUT_ID}';
+function liveProviders(kind){
+  var out=[];
+  for(var p in CHECKOUT){
+    if(Object.prototype.hasOwnProperty.call(CHECKOUT,p)&&CHECKOUT[p][kind]) out.push(p);
+  }
+  return out;
+}
+function checkoutLive(){ return liveProviders('solo').length>0||liveProviders('life').length>0; }
+function merchantLine(){
+  var names=[];
+  ['polar','gumroad','payhip'].forEach(function(p){
+    if(liveProviders('solo').indexOf(p)>-1||liveProviders('life').indexOf(p)>-1) names.push(PROVIDERS[p]);
+  });
+  if(!names.length) return 'No checkout is connected in this build yet, so nothing here charges anything.';
+  if(names.length===1) return names[0]+' is the merchant of record, and the key arrives with the receipt.';
+  return names[0]+' is the merchant of record; '+names.slice(1).join(' and ')+' sell the same licence, and the key arrives with the receipt.';
+}
+function buyActions(kind){
+  var acts=[{label:'Close',cls:'ghost',fn:closeDialog}];
+  liveProviders(kind).forEach(function(p,i){
+    acts.push({label:(i===0&&kind==='life')?PROVIDERS[p]+' — $19':PROVIDERS[p],cls:i===0?'violet':'primary',fn:function(){go(p,kind);}});
+  });
+  if(!liveProviders(kind).length) acts.push({label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}});
+  return acts;
+}
+function reserve(kind){
+  location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('BrandKit Hub — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName:');
+}
 
 /* ---------- live parser ---------- */
 var lastParsed=null;
@@ -606,7 +636,7 @@ function priceList(){
   return '<ul><li><b>Solo — $9 a month.</b> 15 clients, clean PDF, no footer, uploaded logos in links, 20 saved versions per client. $6 a month with the code EARLYBIRD while the coupon runs.</li>'+
     '<li><b>Lifetime — $19 once.</b> The same, paid once.</li>'+
     '<li><b>Free — $0.</b> One client, watermarked PDF, a small footer on the guide.</li>'+
-    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record.</li></ul>';
+    '<li>7 days to ask for the money back, no reason needed. '+merchantLine()+'</li></ul>';
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-buy]'); if(!b) return;
@@ -614,30 +644,43 @@ document.addEventListener('click',function(ev){
   if(kind==='solo'){
     openDialog('Solo — $9 a month',
       '<p><b>Fifteen clients, a clean PDF, no footer on the guide.</b> Cancel any time from the receipt; it runs to the end of the paid month.</p>'+priceList(),
-      [{label:'Close',cls:'ghost',fn:closeDialog},
-       {label:'Polar',cls:'violet',fn:function(){go('polar','solo');}},
-       {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','solo');}},
-       {label:'Payhip',cls:'primary',fn:function(){go('payhip','solo');}}]);
+      buyActions('solo'));
   }else{
     openDialog('Lifetime — $19, paid once',
       '<p><b>The same as Solo, paid once.</b> Fifteen clients, clean PDF, no footer, uploaded logos in links, saved versions. No renewal.</p>'+priceList(),
-      [{label:'Close',cls:'ghost',fn:closeDialog},
-       {label:'Polar — $19',cls:'violet',fn:function(){go('polar','life');}},
-       {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','life');}},
-       {label:'Payhip',cls:'primary',fn:function(){go('payhip','life');}}]);
+      buyActions('life'));
   }
 });
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('Checkout is not connected yet',
+  openDialog('That checkout is not open',
     '<p>The '+BK.esc(provider)+' link has not been pasted into this build yet. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('BrandKit Hub — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName:')+'';}}]);
+     {label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}}]);
 }
+
+/* A buyer comes back from Polar with ?checkout_id=... on the address. The page
+   cannot tell a real payment from a pasted id and does not pretend to: it says
+   where the key arrives, points at the workbench and takes the id out of the bar. */
+function checkoutReturn(){
+  var q=location.search||'';
+  var m=q.match(/[?&]checkout_id=([^&#]*)/);
+  if(!m) return false;
+  var rest=q.replace(/^\?/,'').split('&').filter(function(s){return s&&s.split('=')[0]!=='checkout_id';});
+  try{history.replaceState(null,'',location.pathname+(rest.length?'?'+rest.join('&'):'')+location.hash);}catch(e){}
+  openDialog('Thank you — the checkout is done',
+    '<p><b>Polar has sent you back from checkout.</b> The receipt and your licence key go to the email address you paid with, usually within a minute or two.</p>'+
+    '<p>Paste the key in the workbench and Solo is on in that browser. Opening this page again charges nothing.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Open the workbench',cls:'violet',fn:function(){location.href='app.html?view=plan';}}]);
+  return true;
+}
+checkoutReturn();
 $('#yr').textContent=new Date().getFullYear();
-window.BKLand={parse:BK.parseBrandSheet,version:'1.0'};
+window.BKLand={parse:BK.parseBrandSheet,version:'1.0',
+  checkout:CHECKOUT,checkoutLive:checkoutLive,providers:liveProviders,merchant:merchantLine,successUrl:CHECKOUT_SUCCESS};
 })();
 </script>
 </body>

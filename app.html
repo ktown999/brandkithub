@@ -534,8 +534,9 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
             <button class="btn primary" id="btnLicense">Enter a licence key</button>
             <button class="btn" id="btnCheckout">Where to buy</button>
           </div>
+          <p class="small muted" id="checkoutNotice" style="margin:0 0 6px"></p>
           <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
-          <p class="hint">Polar, Gumroad and Payhip all issue a key with the receipt. Solo keys start with BK-PRO and lifetime keys with BK-LIFE; the key is checked against its own checksum here, and against the seller when this page is pointed at the licence server. If a key ever stops working, write to the address at the bottom and you will get an answer.</p>
+          <p class="hint">The key arrives with the receipt from Polar. Solo keys start with BK-PRO and lifetime keys with BK-LIFE; the key is checked against its own checksum here, and against the seller when this page is pointed at the licence server. If a key ever stops working, write to the address at the bottom and you will get an answer.</p>
         </div>
       </div>
       <div class="ksec">
@@ -1003,8 +1004,15 @@ function renderData(){
       '<button class="btn sm" data-archrestore="'+a.id+'">Restore</button><button class="iconbtn del" data-archdel="'+a.id+'">✕</button></div>';
   }).join(''):'<div class="tiny muted">Nothing saved yet. Save a version before a big change so you can put it back.</div>';
 }
+function renderPlanNote(){
+  var el=$('#checkoutNotice'); if(!el) return;
+  el.innerHTML=checkoutLive()
+    ?'Checkout is open. '+merchantLine()
+    :'<b>Checkout is not connected yet.</b> Nothing on this page can charge a card; write to <a href="mailto:bridgeco31@gmail.com?subject=BrandKit%20Hub%20reservation">bridgeco31@gmail.com</a> with the plan you want and you will get a payment link and a key.';
+}
 function renderPlan(){
   var e=ent(),L=PLANS[e.plan];
+  renderPlanNote();
   $('#planSub').textContent=e.plan==='free'?(e.expired?'Your licence has expired; the hub is back on the free plan.':'Free plan: one client, watermarked PDF, footer on the guide.'):L.label+' plan: 15 clients, clean PDF, no footer.';
   var lic=state.license;
   $('#licState').textContent=lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+BK.fmtDate(lic.expiresAt))):'No licence in this browser.';
@@ -1070,7 +1078,7 @@ function priceList(){
   return '<ul><li><b>Solo — $9 a month.</b> 15 clients, clean PDF, no footer, uploaded logos in links, 20 saved versions per client. $6 with the launch code EARLYBIRD while it runs.</li>'+
     '<li><b>Lifetime — $19 once.</b> The same, paid once, no renewal.</li>'+
     '<li><b>Free — $0.</b> One client, watermarked PDF, a small footer on the guide.</li>'+
-    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record; Gumroad and Payhip sell the same licence.</li></ul>';
+    '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()?merchantLine():'No payment is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
 }
 
 /* ---------------- dialogs ---------------- */
@@ -1088,26 +1096,60 @@ function closeDialog(){ if($('#dlg').open) $('#dlg').close(); }
 $('#dlg').addEventListener('click',function(e){ if(e.target===$('#dlg')) closeDialog(); });
 
 var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
+var CHECKOUT_SUCCESS='https://ktown999.github.io/brandkithub/app.html?checkout_id={CHECKOUT_ID}';
+
+/* Whether a real checkout exists, which providers have one, and the one line of
+   payment wording that follows from it. The buttons are built from the same
+   answer, so no button can say "not connected" while its link is sitting right
+   above it in CHECKOUT. */
+function liveProviders(kind){
+  var out=[];
+  for(var p in CHECKOUT){
+    if(Object.prototype.hasOwnProperty.call(CHECKOUT,p)&&CHECKOUT[p][kind]) out.push(p);
+  }
+  return out;
+}
+function checkoutLive(){
+  return liveProviders('solo').length>0||liveProviders('life').length>0;
+}
+function merchantLine(){
+  var names=[];
+  ['polar','gumroad','payhip'].forEach(function(p){
+    if(liveProviders('solo').indexOf(p)>-1||liveProviders('life').indexOf(p)>-1) names.push(PROVIDERS[p]);
+  });
+  if(!names.length) return 'No payment is connected in this build yet, so nothing here charges anything.';
+  if(names.length===1) return names[0]+' is the merchant of record, and the licence key arrives with the receipt.';
+  return names[0]+' is the merchant of record; '+names.slice(1).join(' and ')+' sell the same licence, and the key arrives with the receipt.';
+}
+function buyActions(kind){
+  var acts=[{label:'Close',cls:'ghost',fn:closeDialog}];
+  liveProviders(kind).forEach(function(p,i){
+    acts.push({label:(i===0&&kind==='life')?PROVIDERS[p]+' — $19':PROVIDERS[p],cls:i===0?'violet':'primary',fn:function(){go(p,kind);}});
+  });
+  if(!liveProviders(kind).length) acts.push({label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}});
+  return acts;
+}
+function reserve(kind){
+  location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('BrandKit Hub — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nClients: '+state.clients.length+'\nName:');
+}
 function openCheckout(){
   openDialog('Where to buy Solo',
     '<p><b>Solo is $9 a month, or $19 once for lifetime.</b> The launch code <span class="mono">EARLYBIRD</span> takes Solo to $6 a month while the coupon runs; the standard price stays visible, and nothing counts down.</p>'+
     priceList()+
-    '<p class="small muted">Payment and tax receipts come from the provider, which is the merchant of record. The key arrives by email; paste it under <b>Plan → Enter a licence key</b>.</p>',
-    [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Polar',cls:'violet',fn:function(){go('polar','solo');}},
-     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','solo');}},
-     {label:'Payhip',cls:'primary',fn:function(){go('payhip','solo');}}]);
+    '<p class="small muted">Payment and tax receipts come from Polar, which is the merchant of record. The key arrives by email; paste it under <b>Plan → Enter a licence key</b>.</p>',
+    buyActions('solo'));
 }
 /* checkout dialog buttons are built as real handlers above; [data-buy] is only
    used by the three plan cards and the paywall banner. */
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('Checkout is not connected yet',
-    '<p>The '+BK.esc(provider)+' link has not been pasted into <span class="mono">CHECKOUT</span> in this build.</p>'+
+  openDialog('That checkout is not open',
+    '<p>The '+BK.esc(provider)+' link has not been pasted into <span class="mono">CHECKOUT</span> in this build. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and the client count. You will get a payment link and a key; nothing is charged until you pay.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('BrandKit Hub — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nClients: '+state.clients.length+'\nName:');}}]);
+     {label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}}]);
 }
 
 /* ---------------- clipboard ---------------- */
@@ -1539,12 +1581,9 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-buy]'); if(!b) return;
   var kind=b.dataset.buy;
   if(kind==='solo'){openCheckout();return;}
-  openDialog('Lifetime — $19, paid once',
+  openDialog('Where to buy Lifetime — $19, paid once',
     '<p><b>The same as Solo, paid once.</b> 15 clients, clean PDF, no footer, uploaded logos in links, saved versions. No renewal.</p>'+priceList(),
-    [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Polar — $19',cls:'violet',fn:function(){go('polar','life');}},
-     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad','life');}},
-     {label:'Payhip',cls:'primary',fn:function(){go('payhip','life');}}]);
+    buyActions('life'));
 });
 
 /* archive actions */
@@ -1673,9 +1712,31 @@ function boot(){
       '<p>There is no room for a new client on the free plan. Open your existing client and use <b>Paste a brand sheet</b> in Details — it fills the fields that are empty and adds the colours it finds.</p>',
       [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
   }
+  checkoutReturn();
+}
+
+/* Polar sends a buyer back from its checkout with ?checkout_id=... on the address,
+   because that is what the Success URL in the Polar dashboard is set to. The id is
+   not proof of payment and this page does not treat it as one: the key comes by
+   email and is what turns Solo on. The id is taken out of the address bar so a
+   refresh does not show this again. */
+function checkoutReturn(){
+  var q=location.search||'';
+  var m=q.match(/[?&]checkout_id=([^&#]*)/);
+  if(!m) return false;
+  var rest=q.replace(/^\?/,'').split('&').filter(function(s){return s&&s.split('=')[0]!=='checkout_id';});
+  try{history.replaceState(null,'',location.pathname+(rest.length?'?'+rest.join('&'):'')+location.hash);}catch(e){}
+  openDialog('Thank you — the checkout is done',
+    '<p><b>Polar has sent you back from checkout.</b> The receipt and your licence key go to the email address you paid with, usually within a minute or two.</p>'+
+    '<p>Paste the key and this browser is on Solo: 15 clients, clean PDF, no footer. If the email has not arrived yet, enter the key here when it does — opening this page again charges nothing.</p>',
+    [{label:'Later',cls:'ghost',fn:closeDialog},
+     {label:'Enter my licence key',cls:'violet',fn:function(){closeDialog();$('#btnLicense').click();}}]);
+  return true;
 }
 window.BKApp={state:function(){return state;},ent:ent,payloadFor:payloadFor,brandBlock:brandBlock,copyItems:copyItems,
   setView:setView,parseCsv:parseCsv,applyParsed:applyParsed,version:'1.0',
+  checkout:{config:CHECKOUT,live:checkoutLive,render:renderPlanNote,
+    providers:liveProviders,merchant:merchantLine,successUrl:CHECKOUT_SUCCESS},
   licence:{sig:keySig,valid:keyChecksumOk,shape:function(k){return !!keyShape(k);},
     setVerifyUrl:function(u){LICENSE_VERIFY_URL=String(u||'');render();},verifyUrl:function(){return LICENSE_VERIFY_URL;}}};
 boot();

@@ -535,7 +535,7 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
             <button class="btn" id="btnCheckout">Where to buy</button>
           </div>
           <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
-          <p class="hint">Polar, Gumroad and Payhip all issue a key with the receipt. This static build checks the key's shape; a provider-side check is the real record of a purchase. If a key ever stops working, write to the address at the bottom and you will get an answer.</p>
+          <p class="hint">Polar, Gumroad and Payhip all issue a key with the receipt. Solo keys start with BK-PRO and lifetime keys with BK-LIFE; the key is checked against its own checksum here, and against the seller when this page is pointed at the licence server. If a key ever stops working, write to the address at the bottom and you will get an answer.</p>
         </div>
       </div>
       <div class="ksec">
@@ -615,6 +615,9 @@ function load(){
     state.ui.sec=Object.assign({v:1,g:1,p:1,l:1},(o.ui&&o.ui.sec)||{});
     state.clients=state.clients.map(normKit);
     state.archive=Array.isArray(o.archive)?o.archive:[];
+    /* A licence that no longer checks out is dropped, so a state file edited to say
+       "solo" or "life" without a real key behind it loads as the free plan. */
+    if(state.license&&!keyChecksumOk(state.license.key)) state.license=null;
     if(!state.sel||!state.clients.some(function(c){return c.id===state.sel;})) state.sel=state.clients[0]?state.clients[0].id:'';
     return true;
   }catch(e){return false;}
@@ -631,14 +634,43 @@ function sel(){return state.clients.filter(function(c){return c.id===state.sel;}
 function touch(){var k=sel(); if(k) k.updated=new Date().toISOString();}
 
 /* ---------------- entitlement ---------------- */
+/* Licence key — BK-<TIER>-<BODY>-<SIG>, TIER = PRO (Solo, 90 days) | LIFE (lifetime).
+   The same rule is written in qa/mint_test_key.py and worker/src/index.ts (which
+   issues keys). All of them have to agree: change the salt in one and the keys minted
+   in another stop working. */
+/* Where a key is checked.
+   ''      -> static mode: the checksum below decides, in this browser.
+   a URL   -> server mode: POST {key} and wait for {valid:true,plan,expiresAt}.
+   With it set, a key the seller does not know is refused whatever it looks like. */
+var LICENSE_VERIFY_URL='';
+var LIC_ALPHABET='0123456789ABCDEFGHJKMNPQRSTVWXYZ';   /* Crockford base32: no I, L, O, U */
+var LIC_SALT='COREBRIDGE/BRANDKITHUB/v1';
+var LIC_TIERS={PRO:'solo',LIFE:'life'};
+var KEYRE=/^BK-(PRO|LIFE)-([0-9A-Z]{4})-([0-9A-Z]{4})$/;
+var SOLO_DAYS=90;
+var CRCT=(function(){var t=new Array(256),c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++){c=(c&1)?((0xEDB88320^(c>>>1))>>>0):(c>>>1);}t[n]=c>>>0;}return t;})();
+function crc32(str){var s=unescape(encodeURIComponent(str)),c=0xFFFFFFFF;for(var i=0;i<s.length;i++){c=(CRCT[(c^s.charCodeAt(i))&0xFF]^(c>>>8))>>>0;}return (c^0xFFFFFFFF)>>>0;}
+function fnv1a(str){var s=unescape(encodeURIComponent(str)),h=0x811C9DC5;for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function keySig(tier,body){var m=LIC_SALT+'|'+tier+'|'+body;var h=(crc32(m)^fnv1a(m))>>>0;return [15,10,5,0].map(function(sh){return LIC_ALPHABET[(h>>>sh)&31];}).join('');}
+function keyShape(key){return KEYRE.exec(String(key||'').toUpperCase());}
+function keyChecksumOk(key){var m=keyShape(key);return !!m&&keySig(m[1],m[2])===m[3];}
+/* Five wrong keys from this browser buy a one-minute pause. A static page is not a
+   vault; this stops a script trying a thousand strings a second. */
+var LIC_FAIL='bk_lic_fail';
+function licFails(){try{return JSON.parse(localStorage.getItem(LIC_FAIL)||'{}')||{};}catch(e){return {};}}
+function licBlocked(){var f=licFails();return (f.n||0)>=5&&(Date.now()-(f.t||0))<60000;}
+function licFail(){var f=licFails();f.n=(f.n||0)+1;f.t=Date.now();try{localStorage.setItem(LIC_FAIL,JSON.stringify(f));}catch(e){}}
+function licClear(){try{localStorage.removeItem(LIC_FAIL);}catch(e){}}
+function licenceLive(l){
+  if(!l||!l.key) return false;
+  if(l.verified!=='server'&&!keyChecksumOk(l.key)) return false;
+  if(l.expiresAt&&new Date(l.expiresAt)<=new Date()) return false;
+  return true;
+}
 function ent(){
   var l=state.license;
-  if(!l) return {plan:'free'};
-  if(l.kind==='life') return {plan:'life'};
-  if(l.kind==='solo'){
-    if(l.expiresAt&&new Date(l.expiresAt)>new Date()) return {plan:'solo'};
-    return {plan:'free',expired:true};
-  }
+  if(licenceLive(l)) return {plan:l.kind==='life'?'life':'solo'};
+  if(l&&l.expiresAt&&new Date(l.expiresAt)<=new Date()) return {plan:'free',expired:true};
   return {plan:'free'};
 }
 function lim(){return PLANS[ent().plan]||PLANS.free;}
@@ -1447,21 +1479,61 @@ $('#btnReset').addEventListener('click',function(){
       }}]);
 });
 $('#btnLicense').addEventListener('click',function(){
+  var lic=state.license;
   openDialog('Enter a licence key',
     '<p>The key is on the receipt from Polar, Gumroad or Payhip. It turns Solo on in this browser.</p>'+
-    '<input id="licBox" type="text" placeholder="BK-SOLO-XXXX-XXXX" value="'+(state.license?BK.esc(state.license.key):'')+'">'+
-    '<p class="hint" style="margin-top:8px">Solo keys start with BK-SOLO and run for 90 days from activation; a monthly subscription issues a new one. Lifetime keys start with BK-LIFE and do not expire.</p>',
+    '<input id="licBox" type="text" placeholder="BK-PRO-XXXX-XXXX" autocomplete="off" spellcheck="false" value="'+(lic?BK.esc(lic.key):'')+'">'+
+    '<p class="hint" id="licMsg" style="margin-top:8px">'+(lic
+      ?('This browser holds '+BK.esc(lic.key)+' · '+(lic.verified==='server'?'checked with the seller':'checked here against its checksum')+(lic.kind==='life'?' · lifetime':' · until '+BK.fmtDate(lic.expiresAt))+'<br>')
+      :'')+
+      (LICENSE_VERIFY_URL
+        ?'The key is checked with the seller before anything turns on.'
+        :'Solo keys start with BK-PRO and run for 90 days from activation; a monthly subscription issues a new one. Lifetime keys start with BK-LIFE and do not expire. This build has no server, so a key is checked here against its own checksum.')+'</p>'+
+    '<p class="hint">Five wrong keys in a minute pause further tries in this browser.</p>',
     [{label:'Cancel',cls:'ghost',fn:closeDialog},
      {label:'Turn it on',cls:'violet',fn:function(){
-        var key=$('#licBox').value.trim().toUpperCase();
-        if(!/^BK-(SOLO|LIFE)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)){toast('That does not look like a BrandKit Hub key.');return;}
-        var exp=null,kind=key.indexOf('BK-LIFE')===0?'life':'solo';
-        if(kind==='solo'){var d=new Date();d.setDate(d.getDate()+90);exp=d.toISOString();}
-        state.license={key:key,kind:kind,startedAt:new Date().toISOString(),expiresAt:exp};
-        closeDialog(); render();
-        toast(kind==='life'?'Lifetime licence on.':'Solo is on until '+BK.fmtDate(exp)+'.');
+        if(licBlocked()){toast('Too many wrong keys from this browser. Wait a minute, then try again.');return;}
+        var key=$('#licBox').value.toUpperCase().replace(/[^A-Z0-9-]/g,'');
+        $('#licBox').value=key;
+        var m=keyShape(key);
+        if(!m){licFail();toast('That is not the shape of a BrandKit Hub key (BK-PRO-XXXX-XXXX).');return;}
+        if(!keyChecksumOk(key)){licFail();toast('That key does not check out. One wrong character is enough — copy it again from the receipt.');return;}
+        var kind=LIC_TIERS[m[1]];
+        if(!LICENSE_VERIFY_URL){activateLicence(key,kind,'checksum');return;}
+        var btn=this,msg=$('#licMsg');
+        if(btn) btn.disabled=true;
+        if(msg) msg.textContent='Checking with the seller…';
+        fetch(LICENSE_VERIFY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key})})
+          .then(function(r){return r.json().then(function(j){return {ok:r.ok,body:j||{}};},function(){return {ok:false,body:{}};});})
+          .then(function(res){
+            if(btn) btn.disabled=false;
+            var b=res.body||{};
+            if(res.ok&&b.valid){
+              var plan=String(b.plan||'').toLowerCase();
+              activateLicence(key,(plan==='solo'||plan==='life')?plan:kind,'server',b.expiresAt);
+            }else{
+              licFail();
+              if(msg) msg.textContent=b.message||'The seller has no record of that key. Nothing was turned on.';
+              toast('The licence server did not accept that key.');
+            }
+          })
+          .catch(function(){
+            if(btn) btn.disabled=false;
+            if(msg) msg.textContent='Could not reach the licence server, so nothing was turned on. Try again when you are online, or write to bridgeco31@gmail.com.';
+            toast('Licence server unreachable — nothing changed.');
+          });
       }}]);
 });
+function activateLicence(key,kind,verified,serverExpiry){
+  var exp=null;
+  if(kind==='life'){ exp=null; }
+  else if(serverExpiry){ exp=serverExpiry; }
+  else { var d=new Date(); d.setDate(d.getDate()+SOLO_DAYS); exp=d.toISOString(); }
+  state.license={key:String(key).toUpperCase(),kind:kind==='life'?'life':'solo',verified:verified==='server'?'server':'checksum',startedAt:new Date().toISOString(),expiresAt:exp};
+  licClear();
+  closeDialog(); render();
+  toast(state.license.kind==='life'?'Lifetime licence on.':'Solo is on until '+BK.fmtDate(exp)+'.');
+}
 $('#btnCheckout').addEventListener('click',openCheckout);
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-buy]'); if(!b) return;
@@ -1603,7 +1675,9 @@ function boot(){
   }
 }
 window.BKApp={state:function(){return state;},ent:ent,payloadFor:payloadFor,brandBlock:brandBlock,copyItems:copyItems,
-  setView:setView,parseCsv:parseCsv,applyParsed:applyParsed,version:'1.0'};
+  setView:setView,parseCsv:parseCsv,applyParsed:applyParsed,version:'1.0',
+  licence:{sig:keySig,valid:keyChecksumOk,shape:function(k){return !!keyShape(k);},
+    setVerifyUrl:function(u){LICENSE_VERIFY_URL=String(u||'');render();},verifyUrl:function(){return LICENSE_VERIFY_URL;}}};
 boot();
 })();
 </script>

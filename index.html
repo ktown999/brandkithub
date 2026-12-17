@@ -232,6 +232,213 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
 </style>
 </head>
 <body>
+<!-- cb:worker-return v1 | Polar ?checkout_id= 복귀 → 라이선스 키 즉시 표시. 파라미터가 없으면 아무 동작도 하지 않는다. -->
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'brandkithub';
+  var WORKER = 'https://corebridge-licence.bridgeco31.workers.dev';            /* '' = 아직 미설정 → 이메일 안내 폴백 */
+  var EMAIL = 'bridgeco31@gmail.com';
+
+  /* 이 블록은 <body> 바로 뒤에 들어간다 — 앱 스크립트가 history.replaceState 로
+     ?checkout_id= 를 지우기 **전에** 값을 잡아 두기 위해서다(shipnote·retainerlens 등이 지운다). */
+  var m = /[?&]checkout_id=([^&]+)/.exec(window.location.search);
+  if (!m) return;
+  var id = m[1];
+  try { id = decodeURIComponent(id); } catch (e) { /* 원문 유지 */ }
+  try { window.localStorage.setItem('cb_checkout_id', id); } catch (e) {}
+
+  function byId(x) { return document.getElementById(x); }
+  function mk(tag, css, text) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* 페이지가 이미 띄운 복귀 다이얼로그(앱별 fromCheckout)는 닫는다 — 안내가 두 겹이 되지 않게. */
+  function closeNative() {
+    var cands = ['returnDlg', 'dlg', 'licDlg'];
+    for (var i = 0; i < cands.length; i++) {
+      var d = byId(cands[i]);
+      if (!d || !d.open) continue;
+      var t = (d.textContent || '').slice(0, 240);
+      if (/licen[cs]e key|checkout|thank you|payment/i.test(t)) { try { d.close(); } catch (e) {} }
+    }
+  }
+
+  var box = null, bodyEl = null, rowEl = null;
+
+  function panel() {
+    if (box) return box;
+    box = mk('div', 'position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:380px;' +
+      'background:#12161c;color:#f2f5f8;border:1px solid #2a3340;border-radius:12px;' +
+      'padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);' +
+      'font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;');
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    box.appendChild(mk('div', 'font-weight:700;margin-bottom:4px;', 'Payment received.'));
+    bodyEl = mk('div', 'opacity:.92;margin-bottom:10px;');
+    rowEl = mk('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;');
+    box.appendChild(bodyEl);
+    box.appendChild(rowEl);
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function clearRow() { while (rowEl && rowEl.firstChild) rowEl.removeChild(rowEl.firstChild); }
+
+  function btn(label, primary, fn) {
+    var b = mk('button', primary
+      ? 'background:#f2b705;color:#12161c;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;'
+      : 'background:transparent;color:#c7d0da;border:0;padding:8px 4px;font:inherit;cursor:pointer;text-decoration:underline;', label);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function close() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacy(); });
+    } else legacy();
+    function legacy() {
+      try {
+        var ta = mk('textarea', 'position:fixed;top:-1000px;');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(!!ok);
+      } catch (e) { done(false); }
+    }
+  }
+
+  /* 앱의 라이선스 창을 열고 키를 채운 뒤 '켜기' 버튼까지 눌러 준다. */
+  function applyKey(key) {
+    closeNative();
+    var trigger = byId('btnLicense') || byId('btnLicenceSide') || byId('licenceBtn') || byId('planChip');
+    if (!trigger) {
+      window.location.href = 'app.html?view=plan&checkout_id=' + encodeURIComponent(id);
+      return false;
+    }
+    trigger.click();
+    var tries = 0;
+    (function wait() {
+      var input = byId('licBox');
+      if (!input) { if (tries++ < 40) { setTimeout(wait, 50); } return; }
+      input.value = key;
+      try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      var on = byId('licOn');
+      if (on) { on.click(); return; }
+      var form = byId('licForm');
+      if (form) {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        return;
+      }
+      var foot = byId('dlgFoot');
+      if (foot) {
+        var btns = foot.querySelectorAll('button'), target = null, i;
+        for (i = btns.length - 1; i >= 0; i--) {
+          if (/turn it on|activate|apply|use|켜기/i.test(btns[i].textContent || '')) { target = btns[i]; break; }
+        }
+        if (!target) {
+          for (i = btns.length - 1; i >= 0; i--) {
+            if ((btns[i].className || '').indexOf('ghost') < 0) { target = btns[i]; break; }
+          }
+        }
+        if (target) target.click();
+      }
+    })();
+    return true;
+  }
+
+  function showKey(key, planLabel) {
+    panel();
+    clearRow();
+    closeNative();
+    bodyEl.textContent = planLabel
+      ? 'Your ' + planLabel + ' licence key is ready. Copy it, or press Use it now and it is entered for you.'
+      : 'Your licence key is ready. Copy it, or press Use it now and it is entered for you.';
+    var code = mk('code', 'display:block;width:100%;margin:0 0 10px;padding:8px 10px;border-radius:8px;' +
+      'background:#1c232c;color:#f2f5f8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;' +
+      'font-size:13.5px;letter-spacing:.06em;word-break:break-all;', key);
+    bodyEl.appendChild(code);
+    rowEl.appendChild(btn('Copy the key', true, function () {
+      copyText(key, function (ok) {
+        var t = ok ? 'Copied.' : 'Copy was blocked — select the key above.';
+        var note = mk('span', 'color:#9fb0c2;font-size:12.5px;', t);
+        rowEl.appendChild(note);
+        setTimeout(function () { if (note.parentNode) note.parentNode.removeChild(note); }, 2500);
+      });
+    }));
+    rowEl.appendChild(btn('Use it now', false, function () {
+      if (applyKey(key)) { close(); }
+    }));
+    rowEl.appendChild(btn('Close', false, close));
+  }
+
+  function showText(text, retry) {
+    panel();
+    clearRow();
+    bodyEl.textContent = text;
+    if (retry) rowEl.appendChild(btn('Check again', true, function () { run(); }));
+    rowEl.appendChild(btn('Close', false, close));
+  }
+
+  function emailFallback(prefix) {
+    showText(prefix + ' We send the licence key to the email you paid with; if it has not arrived in a few hours, write to ' +
+      EMAIL + ' with this checkout id: ' + id, false);
+  }
+
+  function run() {
+    if (!WORKER) {
+      emailFallback('Payment received.');
+      return;
+    }
+    panel();
+    clearRow();
+    bodyEl.textContent = 'Getting your licence key…';
+    var url = WORKER.replace(/\/+$/, '') + '/checkout?checkout_id=' + encodeURIComponent(id) +
+      '&app=' + encodeURIComponent(SLUG);
+    fetch(url, { headers: { accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, body: j || {} }; },
+          function () { return { status: r.status, body: {} }; });
+      })
+      .then(function (res) {
+        var b = res.body || {};
+        if (res.status === 200 && b.ok && b.key) {
+          var label = (b.app && b.plan) ? (b.app + ' · ' + b.plan) : '';
+          showKey(b.key, label);
+          return;
+        }
+        if (res.status === 202) {
+          showText('Polar is still clearing this payment. Press Check again in a minute — the key is issued the moment it settles.', true);
+          return;
+        }
+        if (res.status === 402 || res.status === 404) {
+          showText('Polar could not confirm a completed payment for this checkout, so no key was issued. If your card was charged, write to ' + EMAIL + ' with this checkout id: ' + id, true);
+          return;
+        }
+        emailFallback('Payment received.');
+      })
+      .catch(function () {
+        emailFallback('Payment received, but the licence server did not answer just now.');
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); });
+  } else {
+    setTimeout(run, 0);
+  }
+})();
+</script>
+
 
 <nav class="top">
   <div class="wrap in">

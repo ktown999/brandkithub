@@ -773,8 +773,8 @@ Pillars: origin stories, brew at home, shop life</textarea>
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s);};
-var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
-var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
+var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'}};
+var PROVIDERS={polar:'Polar'};
 var CHECKOUT_SUCCESS='https://ktown999.github.io/brandkithub/app.html?checkout_id={CHECKOUT_ID}';
 function liveProviders(kind){
   var out=[];
@@ -786,12 +786,12 @@ function liveProviders(kind){
 function checkoutLive(){ return liveProviders('solo').length>0||liveProviders('life').length>0; }
 function merchantLine(){
   var names=[];
-  ['polar','gumroad','payhip'].forEach(function(p){
+  ['polar'].forEach(function(p){
     if(liveProviders('solo').indexOf(p)>-1||liveProviders('life').indexOf(p)>-1) names.push(PROVIDERS[p]);
   });
-  if(!names.length) return 'No checkout is connected in this build yet, so nothing here charges anything.';
+  if(!names.length) return 'Card checkout could not be opened in this browser; write to bridgeco31@gmail.com and you will get a payment link.';
   if(names.length===1) return names[0]+' is the merchant of record, and the key arrives with the receipt.';
-  return names[0]+' is the merchant of record; '+names.slice(1).join(' and ')+' sell the same licence, and the key arrives with the receipt.';
+  return names[0]+' is the merchant of record, and the key arrives with the receipt.';
 }
 function buyActions(kind){
   var acts=[{label:'Close',cls:'ghost',fn:closeDialog}];
@@ -887,8 +887,8 @@ document.addEventListener('click',function(ev){
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('That checkout is not open',
-    '<p>The '+BK.esc(provider)+' link has not been pasted into this build yet. Nothing is charged here.</p>'+
+  openDialog('Write to us for a payment link',
+    '<p>The card checkout could not be opened in this browser. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
      {label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}}]);

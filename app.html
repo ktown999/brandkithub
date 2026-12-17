@@ -1241,7 +1241,7 @@ function renderPlanNote(){
   var el=$('#checkoutNotice'); if(!el) return;
   el.innerHTML=checkoutLive()
     ?'Checkout is open. '+merchantLine()
-    :'<b>Checkout is not connected yet.</b> Nothing on this page can charge a card; write to <a href="mailto:bridgeco31@gmail.com?subject=BrandKit%20Hub%20reservation">bridgeco31@gmail.com</a> with the plan you want and you will get a payment link and a key.';
+    :'Card checkout could not be opened. Write to <a href="mailto:bridgeco31@gmail.com?subject=BrandKit%20Hub%20order">bridgeco31@gmail.com</a> with the plan you want and you will get a payment link and a key.';
 }
 function renderPlan(){
   var e=ent(),L=PLANS[e.plan];
@@ -1328,14 +1328,14 @@ function openDialog(title,body,actions){
 function closeDialog(){ if($('#dlg').open) $('#dlg').close(); }
 $('#dlg').addEventListener('click',function(e){ if(e.target===$('#dlg')) closeDialog(); });
 
-var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
-var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
+var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'}};
+var PROVIDERS={polar:'Polar'};
 var CHECKOUT_SUCCESS='https://ktown999.github.io/brandkithub/app.html?checkout_id={CHECKOUT_ID}';
 
 /* Whether a real checkout exists, which providers have one, and the one line of
    payment wording that follows from it. The buttons are built from the same
-   answer, so no button can say "not connected" while its link is sitting right
-   above it in CHECKOUT. */
+   answer, so no button can open a dead end while its link is sitting right above
+   it in CHECKOUT. */
 function liveProviders(kind){
   var out=[];
   for(var p in CHECKOUT){
@@ -1348,12 +1348,12 @@ function checkoutLive(){
 }
 function merchantLine(){
   var names=[];
-  ['polar','gumroad','payhip'].forEach(function(p){
+  ['polar'].forEach(function(p){
     if(liveProviders('solo').indexOf(p)>-1||liveProviders('life').indexOf(p)>-1) names.push(PROVIDERS[p]);
   });
-  if(!names.length) return 'No payment is connected in this build yet, so nothing here charges anything.';
+  if(!names.length) return 'Card checkout could not be opened in this browser; write to bridgeco31@gmail.com and you will get a payment link.';
   if(names.length===1) return names[0]+' is the merchant of record, and the licence key arrives with the receipt.';
-  return names[0]+' is the merchant of record; '+names.slice(1).join(' and ')+' sell the same licence, and the key arrives with the receipt.';
+  return names[0]+' is the merchant of record, and the licence key arrives with the receipt.';
 }
 function buyActions(kind){
   var acts=[{label:'Close',cls:'ghost',fn:closeDialog}];
@@ -1378,8 +1378,8 @@ function openCheckout(){
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('That checkout is not open',
-    '<p>The '+BK.esc(provider)+' link has not been pasted into <span class="mono">CHECKOUT</span> in this build. Nothing is charged here.</p>'+
+  openDialog('Write to us for a payment link',
+    '<p>The card checkout could not be opened in this browser. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and the client count. You will get a payment link and a key; nothing is charged until you pay.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
      {label:'Write to reserve',cls:'violet',fn:function(){reserve(kind);}}]);

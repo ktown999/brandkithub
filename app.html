@@ -1523,7 +1523,7 @@ $('#btnReset').addEventListener('click',function(){
 $('#btnLicense').addEventListener('click',function(){
   var lic=state.license;
   openDialog('Enter a licence key',
-    '<p>The key is on the receipt from Polar, Gumroad or Payhip. It turns Solo on in this browser.</p>'+
+    '<p>The key is on the Polar receipt. It turns Solo on in this browser.</p>'+
     '<input id="licBox" type="text" placeholder="BK-PRO-XXXX-XXXX" autocomplete="off" spellcheck="false" value="'+(lic?BK.esc(lic.key):'')+'">'+
     '<p class="hint" id="licMsg" style="margin-top:8px">'+(lic
       ?('This browser holds '+BK.esc(lic.key)+' · '+(lic.verified==='server'?'checked with the seller':'checked here against its checksum')+(lic.kind==='life'?' · lifetime':' · until '+BK.fmtDate(lic.expiresAt))+'<br>')

@@ -1087,7 +1087,7 @@ function openDialog(title,body,actions){
 function closeDialog(){ if($('#dlg').open) $('#dlg').close(); }
 $('#dlg').addEventListener('click',function(e){ if(e.target===$('#dlg')) closeDialog(); });
 
-var CHECKOUT={polar:{solo:'',life:''},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_5lLD632ttPCAEkCngGTaeNCMfFOd0Cmtyp7qf1IcxV9',life:'https://buy.polar.sh/polar_cl_uCuLkhlUmM4JP9lpnqnIfMEzt2PgTCfF0mk5i4bPdt3'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
 function openCheckout(){
   openDialog('Where to buy Solo',
     '<p><b>Solo is $9 a month, or $19 once for lifetime.</b> The launch code <span class="mono">EARLYBIRD</span> takes Solo to $6 a month while the coupon runs; the standard price stays visible, and nothing counts down.</p>'+

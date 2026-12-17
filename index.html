@@ -232,7 +232,7 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
 </style>
 </head>
 <body>
-<!-- cb:worker-return v1 | Polar ?checkout_id= 복귀 → 라이선스 키 즉시 표시. 파라미터가 없으면 아무 동작도 하지 않는다. -->
+<!-- cb:worker-return v2 | Polar ?checkout_id= 복귀 → 라이선스 키 즉시 표시. 파라미터가 없으면 아무 동작도 하지 않는다. -->
 <script>
 (function () {
   'use strict';
@@ -256,15 +256,39 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
     return e;
   }
 
-  /* 페이지가 이미 띄운 복귀 다이얼로그(앱별 fromCheckout)는 닫는다 — 안내가 두 겹이 되지 않게. */
+  /* 페이지가 이미 띄운 복귀 다이얼로그(앱별 fromCheckout)는 닫는다 — 안내가 두 겹이 되지 않게.
+     앱이 우리 블록보다 늦게 여는 경우가 있어(모달이 열리면 아래 패널이 흐려지고 클릭도 막힌다),
+     잠깐 동안 여러 번 다시 확인하고 새로 열리는 dialog 도 지켜본다. */
   function closeNative() {
-    var cands = ['returnDlg', 'dlg', 'licDlg'];
-    for (var i = 0; i < cands.length; i++) {
-      var d = byId(cands[i]);
-      if (!d || !d.open) continue;
+    var dlg = document.getElementsByTagName('dialog');
+    for (var i = 0; i < dlg.length; i++) {
+      var d = dlg[i];
+      if (!d.open) continue;
       var t = (d.textContent || '').slice(0, 240);
       if (/licen[cs]e key|checkout|thank you|payment/i.test(t)) { try { d.close(); } catch (e) {} }
     }
+    var cands = ['returnDlg', 'dlg', 'licDlg'];
+    for (var j = 0; j < cands.length; j++) {
+      var e = byId(cands[j]);
+      if (!e || !e.open) continue;
+      var tt = (e.textContent || '').slice(0, 240);
+      if (/licen[cs]e key|checkout|thank you|payment/i.test(tt)) { try { e.close(); } catch (err) {} }
+    }
+  }
+
+  var watcher = null;
+  function watchNative() {
+    closeNative();
+    var steps = [0, 200, 600, 1200, 2400];
+    for (var i = 0; i < steps.length; i++) setTimeout(closeNative, steps[i]);
+    if (watcher || !window.MutationObserver) return;
+    try {
+      watcher = new MutationObserver(function () { closeNative(); });
+      watcher.observe(document.documentElement, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['open']
+      });
+      setTimeout(function () { if (watcher) { watcher.disconnect(); watcher = null; } }, 10000);
+    } catch (e) { watcher = null; }
   }
 
   var box = null, bodyEl = null, rowEl = null;
@@ -359,7 +383,7 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
   function showKey(key, planLabel) {
     panel();
     clearRow();
-    closeNative();
+    watchNative();
     bodyEl.textContent = planLabel
       ? 'Your ' + planLabel + ' licence key is ready. Copy it, or press Use it now and it is entered for you.'
       : 'Your licence key is ready. Copy it, or press Use it now and it is entered for you.';
@@ -384,6 +408,7 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
   function showText(text, retry) {
     panel();
     clearRow();
+    watchNative();
     bodyEl.textContent = text;
     if (retry) rowEl.appendChild(btn('Check again', true, function () { run(); }));
     rowEl.appendChild(btn('Close', false, close));
@@ -401,6 +426,7 @@ dialog::backdrop{background:rgba(20,17,24,.44)}
     }
     panel();
     clearRow();
+    watchNative();
     bodyEl.textContent = 'Getting your licence key…';
     var url = WORKER.replace(/\/+$/, '') + '/checkout?checkout_id=' + encodeURIComponent(id) +
       '&app=' + encodeURIComponent(SLUG);

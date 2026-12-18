@@ -250,6 +250,8 @@ dialog::backdrop{background:rgba(20,17,24,.42)}
 
 footer.f{border-top:1px solid var(--line);padding:20px 0 30px;font-size:11px;color:var(--muted-2)}
 footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer.f .more{flex-basis:100%}
+footer.f .more a{color:var(--muted)}
 
 @media (max-width:1000px){
   .sharegrid,.datagrid{grid-template-columns:1fr}
@@ -788,6 +790,7 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
   <div class="wrap in">
     <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a> · email only, no phone support</span>
     <span>Your kits stay in this browser unless you export or send a guide link.</span>
+    <span class="more">More COREBRIDGE tools: <a href="https://ktown999.github.io/retainerlens/">RetainerLens</a> · <a href="https://ktown999.github.io/roundproof/">RoundProof</a> · <a href="https://ktown999.github.io/aireceipt/">AI Receipt</a> · <a href="https://ktown999.github.io/showclear/">ShowClear</a> · <a href="https://ktown999.github.io/closeproof/">CloseProof</a> · <a href="https://ktown999.github.io/tendergate/">TenderGate</a> · <a href="https://ktown999.github.io/shipnote/">ShipNote</a> · <a href="https://ktown999.github.io/licensecard/">LicenseCard</a></span>
   </div>
 </footer>
 
@@ -1305,7 +1308,7 @@ function paywall(what){
   };
   var m=map[what]||['Solo feature',''];
   openDialog(m[0],'<p>'+BK.esc(m[1])+'</p>'+priceList(),
-    [{label:'Not now',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    [{label:'Not now',cls:'ghost',fn:closeDialog},{label:'Get Solo — $9/month',cls:'violet',fn:function(){closeDialog();go('polar','solo');}},{label:'See Solo',cls:'ghost',fn:function(){closeDialog();setView('plan');}}]);
 }
 function priceList(){
   return '<ul><li><b>Solo — $9 a month.</b> 15 clients, clean PDF, no footer, uploaded logos in links, 20 saved versions per client. $6 with the launch code EARLYBIRD while it runs.</li>'+
@@ -1938,12 +1941,12 @@ function boot(){
   if(blocked==='sample'){
     openDialog('This browser already has its free client',
       '<p>The sample would be a second client, and the free plan holds one. Your existing kit is untouched.</p>'+priceList(),
-      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'Get Solo — $9/month',cls:'violet',fn:function(){closeDialog();go('polar','solo');}},{label:'See Solo',cls:'ghost',fn:function(){closeDialog();setView('plan');}}]);
   }
   if(pendingSheet){
     openDialog('One client at a time',
       '<p>There is no room for a new client on the free plan. Open your existing client and use <b>Paste a brand sheet</b> in Details — it fills the fields that are empty and adds the colours it finds.</p>',
-      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See Solo',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'Get Solo — $9/month',cls:'violet',fn:function(){closeDialog();go('polar','solo');}},{label:'See Solo',cls:'ghost',fn:function(){closeDialog();setView('plan');}}]);
   }
   checkoutReturn();
 }
